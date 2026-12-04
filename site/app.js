@@ -233,10 +233,9 @@ function carve() {
         $('carve-detail').hidden = false
         $('carve-detail-title').textContent = `${fixture} / ${lane}: ${v}`
         $('carve-evidence').textContent = JSON.stringify({ source: rt.fixtures[fixture].source,
-          options: rt.laneOptions?.[lane] ?? {},
-          warnings: (lane === 'bridge-preserve' ? rt.preserveWarnings : rt.warnings)?.[fixture] ?? [],
+          warnings: rt.warnings?.[fixture] ?? [],
           error: rt.errors?.[lane]?.[fixture] ?? null,
-          returnedSource: (lane === 'bridge-preserve' ? rt.preserveOutput : lane === 'bridge' ? rt.output : {})?.[fixture] ?? 'See raw data for export evidence' }, null, 2)
+          returnedSource: (lane === 'bridge' ? rt.output : {})?.[fixture] ?? 'See raw data for export evidence' }, null, 2)
       }))
       tr.append(td)
     }

@@ -89,8 +89,9 @@ results/probes.json:
 report: results/formats.json dashboard
 	python3 src/gen_report.py
 	python3 src/gen_overview.py
-	@command -v google-chrome >/dev/null && $(MAKE) docs/report.pdf docs/overview.png || \
-	  echo "(no chrome found - skipped the pdf and png)"
+	@if command -v google-chrome >/dev/null; then \
+	  $(MAKE) docs/report.pdf docs/overview.png; \
+	else echo "(no chrome found - skipped the pdf and png)"; fi
 
 # The dated page: which pandoc, measured when, what moved since the baseline.
 # Reads results/ only, so it needs no pandoc and no network.
@@ -105,13 +106,17 @@ delta:
 
 docs/report.pdf: docs/index.html
 	python3 src/pdf_source.py
-	google-chrome --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
-	  --print-to-pdf=$(CURDIR)/$@ "file://$(CURDIR)/docs/_pdf-index.html"
+	@profile=$$(mktemp -d); trap 'rm -rf "$$profile"' EXIT; \
+	  google-chrome --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
+	  --user-data-dir="$$profile" --print-to-pdf=$(CURDIR)/$@ \
+	  "file://$(CURDIR)/docs/_pdf-index.html"
 
 docs/overview.png: resources/overview.html
-	google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
+	@profile=$$(mktemp -d); trap 'rm -rf "$$profile"' EXIT; \
+	  google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
 	  --force-device-scale-factor=2 --window-size=1080,1180 \
-	  --screenshot=$(CURDIR)/$@ "file://$(CURDIR)/resources/overview.html"
+	  --user-data-dir="$$profile" --screenshot=$(CURDIR)/$@ \
+	  "file://$(CURDIR)/resources/overview.html"
 
 # Not part of the grid: they check that the writer lane's comparison means what
 # the report says it means. See src/controls.py.

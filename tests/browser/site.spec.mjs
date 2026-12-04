@@ -69,8 +69,8 @@ test('unfiltered cell detail scrolls into view and shows metadata errors', async
 test('Carve fixtures and warnings', async ({ page }) => {
   await ready(page)
   await expect(page.locator('#carve-grid tbody tr')).toHaveCount(Object.keys(data.carve_rt.fixtures).length)
-  await page.getByRole('button', { name: 'comment, bridge: respelled', exact: true }).click()
-  await expect(page.locator('#carve-evidence')).toContainText('dropped')
+  await page.getByRole('button', { name: 'admonition, bridge: exact', exact: true }).click()
+  await expect(page.locator('#carve-evidence')).toContainText('bridge-specific')
 })
 test('format names are literal text', async ({ page }) => {
   const injected = structuredClone(data), name = '<img src=x onerror="window.pwned=1">'

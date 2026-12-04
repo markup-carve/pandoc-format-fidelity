@@ -93,6 +93,13 @@ version = json.load(open("results/run.json"))["pandoc"]["version"] or "unknown"
 src = re.sub(r"pandoc \d+(\.\d+)*</div>", "pandoc %s</div>" % version, src, count=1)
 src = re.sub(r"Measured against the released pandoc \d+(\.\d+)*\.",
              "Measured against the released pandoc %s." % version, src, count=1)
+renderer = (' The Carve bridge rows use renderer %s.' % escape(CV['renderer'])
+            if CV and CV.get('renderer') else '')
+src = re.sub(r'<p>Measured against the released pandoc .*?</p>',
+             '<p>Measured against the released pandoc %s. The release delta '
+             'against the previous pin is in the dashboard and '
+             '<code>results/delta.json</code>.%s</p>' % (escape(version), renderer),
+             src, count=1)
 src = src.replace("pandoc-format-fidelity.pdf", "docs/report.pdf")
 open(OVERVIEW, "w", encoding="utf-8").write(src)
 print("overview rows regenerated:", len(out))
