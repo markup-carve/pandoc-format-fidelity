@@ -77,7 +77,7 @@ fixed document goes through the docx writer and the check reads
 - the table's header row is marked `w:tblHeader`, so it repeats across pages,
   and no body row is
 
-CI checks the pinned Pandoc 3.13 and the nightly build. Run `./scripts/fetch-pandoc.sh` first on a fresh checkout.
+CI checks the pinned Pandoc 3.14 and the nightly build. Run `./scripts/fetch-pandoc.sh` first on a fresh checkout.
 Use `make correctness PANDOC=/path/to/pandoc` for another build.
 
 ## Which pandoc, measured when
@@ -123,7 +123,8 @@ the gate. Use the profile for the comparison being made:
 
 - **`pin`** - the repo's own results against the pinned pandoc. Nothing may move.
 - **`release`** - a new pandoc release against the previous pin. It records
-  changed cells and rejects content loss or excessive structural movement.
+  changed pandoc cells and rejects content loss or excessive structural movement.
+  The opt-in Carve lanes are measured separately when the bridge version changes.
 - **`nightly`** - the watch on pandoc's nightly build. Presentation-class
   movement is expected and tolerated up to a cap; content-class movement never is.
   A breach reports a change in pandoc rather than in this repo, so the scheduled
@@ -177,7 +178,7 @@ Results are committed under `results/`, so a rerun shows up as a reviewable diff
 To measure a different pandoc:
 
 ```
-PANDOC_VERSION=3.13 ./scripts/fetch-pandoc.sh && make lanes report
+PANDOC_VERSION=3.14 ./scripts/fetch-pandoc.sh && make lanes report
 PANDOC=/path/to/pandoc make lanes report      # e.g. a nightly build
 ```
 
@@ -227,7 +228,8 @@ grid.
 identical probes:
 
 ```
-make carve CARVE_BRIDGE=../pandoc-carve/dist/index.js
+npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.0 @markup-carve/carve@0.2.0
+make carve CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
 ```
 
 The round-trip lane asks the other question, the one a Carve author actually has:
@@ -239,35 +241,35 @@ round-tripped through the bridge alone and through each of the export formats
 the lane lists (`CARVE_RT_FORMATS` overrides them):
 
 ```
-make carve-rt CARVE_BRIDGE=../pandoc-carve/dist/index.js
+make carve-rt CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
 ```
 
-The `bridge-preserve` row enables the bridge's `roundtrip: true` metadata on
-its direct AST round trip. Export-format rows use the default options. Both
-modes retain their own warnings and returned source in the results file.
+The 0.2 bridge has one direct round-trip mode. It returns warnings and source
+in the results file. The 0.1 `roundtrip: true` option is no longer available.
 The `errors` map records the failing step and message; `err` includes bridge
 failures as well as Pandoc export/import failures.
 
-`table-span` and `table-rowspan` test actual continuation cells. The separate
-`table-ragged` fixture has a shorter row, which Pandoc pads to a rectangular
-grid. Its added empty cell remains a measured loss.
+`table-span` and `table-rowspan` test actual continuation cells. The
+`table-ragged` fixture now has an explicit empty cell, since a short row gets a
+Carve 0.2 lint warning. Its earlier ragged-row measurement is no longer comparable.
 
 It reports one verdict more than the pandoc side. Between `equivalent` (the bytes
 differ, the Carve AST does not) and `lossy` sits **`respelled`**: the AST differs
 and the rendered HTML is identical, so the document is spelled differently and
-reads the same. A `[^1]` reference footnote coming back as an inline `^[...]`, a
-`.` auto-number coming back as `1.`, a `::: >` container coming back as a `>`
-quote. Calling those loss would be wrong; calling them equivalent would hide that
-the source no longer matches what the author wrote.
+reads the same. The verdict keeps source changes visible even when the reader
+would see the same page.
 
-One case to know before reading those numbers: a dropped `%%` comment lands as
-`respelled`, because a comment renders to nothing and the HTML really is
-identical. The loss is real for the author and invisible to the reader, so it
-shows up in the lane's `warnings` instead, where the bridge says plainly that it
-dropped it.
+The 0.2 bridge preserves the `%%` comment fixture exactly. Its warnings now
+describe bridge-specific carriers for admonitions, code block titles and
+footnotes.
 
 The fixtures are written by `scripts/write-carve-fixtures.py` so their bytes are
 exact, and they lint clean against `@markup-carve/carve`'s own linter.
+The 0.2 migration changed four fixture details: `editorial-substitute` is now
+separate deletion and insertion markup; `table-ragged` has an explicit empty
+cell; `bold-italic` uses different words to keep nested emphasis lint clean and
+formatted; and `task-list` gains the 0.2 task class and list styling when
+rendered. Raw HTML is compared with the renderer's `rawHtml` option enabled.
 
 ## Caveats
 

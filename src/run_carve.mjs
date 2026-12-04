@@ -43,14 +43,16 @@ const key = (x) => JSON.stringify(norm(x));
 function viaSource(blocks) {
     const { carve, warnings } = pandocToCarve(doc(blocks));
     const back = carveToPandoc(carve);
-    return { text: carve, blocks: back.doc.blocks, meta: back.doc.meta ?? {}, warnings };
+    return { text: carve, blocks: back.doc.blocks, meta: back.doc.meta ?? {},
+        warnings: [...warnings, ...(back.warnings ?? [])] };
 }
 
 /** pandoc -> carve AST -> pandoc (no source layer) */
 function viaAst(blocks) {
     const { ast, warnings } = pandocToCarveAst(doc(blocks));
     const back = carveAstToPandoc(ast);
-    return { text: JSON.stringify(ast), blocks: back.doc.blocks, meta: back.doc.meta ?? {}, warnings };
+    return { text: JSON.stringify(ast), blocks: back.doc.blocks, meta: back.doc.meta ?? {},
+        warnings: [...warnings, ...(back.warnings ?? [])] };
 }
 
 const res = {

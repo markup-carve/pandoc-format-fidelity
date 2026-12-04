@@ -292,8 +292,8 @@ def table_carve_rt(data):
     out.append("</tbody></table></div>")
 
     out.append('<p class="small dim">These verdicts compare rendered content. '
-               'A dropped comment can count as respelled because it renders to nothing; '
-               'warnings record that source loss. Each format row covers writing, reading, '
+               'Warnings record bridge-specific carriers and source loss. '
+               'Each format row covers writing, reading, '
                'bridge conversion, and Carve source serialization. An error may occur at '
                'any of those steps; the failure details identify the step.</p>')
 
@@ -301,13 +301,13 @@ def table_carve_rt(data):
         out.append('<p class="small dim"><code>bridge-preserve</code> enables '
                    '<code>roundtrip: true</code> metadata on the direct bridge path. '
                    'Export-format rows use the default bridge options.</p>')
-        if {'table-span', 'table-rowspan', 'table-ragged'} <= set(data.get('fixtures', {})):
-            out.append('<p class="small dim">Table-span and table-rowspan test continuation cells; '
-                       'table-ragged tests a short row that Pandoc pads with an empty cell.</p>')
         warnings = data.get("preserveWarnings", {})
         if warnings:
             out.append('<p class="small dim">Preservation-mode warnings: %s.</p>'
                        % ", ".join("<code>%s</code>" % esc(n) for n in sorted(warnings)))
+    if {'table-span', 'table-rowspan', 'table-ragged'} <= set(data.get('fixtures', {})):
+        out.append('<p class="small dim">Table-span and table-rowspan test continuation cells; '
+                   'table-ragged has an explicit empty cell under Carve 0.2.</p>')
 
     out.append('<p class="small dim">Carve round-trip measurement: %s; bridge revision %s.</p>'
                % (esc(data.get("generated", "unreported")),

@@ -12,14 +12,13 @@
  * never appear in the probe set at all. The inputs here are Carve source
  * files, one construct each, under fixtures/carve/.
  *
- * Three paths:
+ * Two paths:
  *
  *   bridge      carve -> pandoc AST -> carve. What the bridge alone keeps.
- *   bridge-preserve  the same path with roundtrip metadata enabled.
  *   via FORMAT  carve -> pandoc AST -> FORMAT -> pandoc AST -> carve. What
  *               survives an actual export and re-import.
  *
- * Four verdicts, because "not byte-identical" and "lost something" are
+ * Six verdicts, because "not byte-identical" and "lost something" are
  * different claims, and between them sits a third that matters more here than
  * it does on the pandoc side:
  *
@@ -37,20 +36,14 @@
  *   unparsable  the output is no longer Carve at all
  *   err         a step failed, which is not a fidelity verdict
  *
- * One case is worth knowing about before reading the numbers: a dropped `%%`
- * comment lands as `respelled`, because a comment renders to nothing and the
- * HTML really is identical. The loss is real for the author and invisible to
- * the reader, so it shows up in `warnings` instead, where the bridge says
- * plainly that it dropped it.
+ * Warnings record bridge-specific carriers and source loss separately from
+ * the rendered-content verdict.
  *
- * `respelled` needs a Carve renderer. It comes from the @markup-carve/carve
- * that the bridge itself depends on, resolved through the bridge's own path so
- * the two can never be different versions. When it cannot be resolved the lane
- * still runs and says so in `renderer`: every respelling then lands as `lossy`,
- * which understates fidelity rather than overstating it.
+ * `respelled` needs the renderer used by the bridge. Resolve it through the
+ * bridge's package path and fail if it is unavailable.
  *
  * Run it with:
- *   make carve-rt CARVE_BRIDGE=../pandoc-carve/dist/index.js
+ *   make carve-rt CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
  */
 import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -86,9 +79,9 @@ const { carveToPandoc, pandocToCarve, carveToCarveAst } = await import(bridgeUrl
 // The renderer the bridge itself uses, or nothing. Resolved through the bridge
 // so a checkout and a published dist both find their own copy rather than some
 // other version that happens to be installed nearby.
-let carveToHtml = null;
+let renderCarve = null;
 let rendererRevision = null;
-let rendererNote = 'not resolved: every respelling is reported as lossy';
+let rendererNote = 'not resolved';
 try {
     // Resolved through package.json rather than the package root: the package
     // is ESM-only, so its "." export has an `import` condition and no
@@ -98,16 +91,20 @@ try {
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
     const entry = pkg.exports?.['.']?.import ?? pkg.module ?? pkg.main;
     const lib = await import(pathToFileURL(join(dirname(pkgPath), entry)).href);
-    if (typeof lib.carveToHtml === 'function') {
-        carveToHtml = lib.carveToHtml;
+    if (typeof lib.render === 'function') {
+        renderCarve = lib.render;
         rendererRevision = checkoutRevision(dirname(pkgPath));
-        rendererNote = `@markup-carve/carve ${lib.LIB_VERSION ?? 'version unreported'}`;
+        rendererNote = `@markup-carve/carve ${lib.VERSION ?? pkg.version}`;
         if (rendererRevision) rendererNote += ` (revision ${rendererRevision.slice(0, 12)})`;
     } else {
-        rendererNote = 'resolved, but it exports no carveToHtml';
+        rendererNote = 'resolved, but it exports no render';
     }
 } catch (e) {
     rendererNote = `not resolved (${clean(e.message).slice(0, 80)})`;
+}
+if (!renderCarve) {
+    console.error(`Carve renderer unavailable: ${rendererNote}`);
+    process.exit(2);
 }
 
 /** Source positions are not content: they move whenever the bytes move. */
@@ -142,12 +139,8 @@ function verdict(source, got) {
         return 'unparsable';
     }
     if (sameAst) return 'equivalent';
-    if (!carveToHtml) return 'lossy';
-    try {
-        return carveToHtml(got) === carveToHtml(source) ? 'respelled' : 'lossy';
-    } catch {
-        return 'lossy';
-    }
+    return renderCarve(got, { rawHtml: true }) === renderCarve(source, { rawHtml: true })
+        ? 'respelled' : 'lossy';
 }
 
 function pandocRun(args, input) {
@@ -226,10 +219,7 @@ const res = {
     rendererRevision,
     formats: FORMATS,
     fixtures: {},
-    lanes: { bridge: {}, "bridge-preserve": {} },
-    laneOptions: { bridge: {}, "bridge-preserve": { roundtrip: true } },
-    preserveWarnings: {},
-    preserveOutput: {},
+    lanes: { bridge: {} },
     warnings: {},
     errors: {},
     output: {},
@@ -240,22 +230,6 @@ for (const file of files) {
     const name = basename(file, '.crv');
     const source = readFileSync(join(FIXTURES, file), 'utf8');
     res.fixtures[name] = { bytes: Buffer.byteLength(source), source };
-
-    let preserveStep = 'carveToPandoc';
-    try {
-        const forward = carveToPandoc(source, { roundtrip: true });
-        if (forward.warnings?.length) res.preserveWarnings[name] = forward.warnings;
-        preserveStep = 'pandocToCarve';
-        const back = pandocToCarve(forward.doc);
-        res.lanes['bridge-preserve'][name] = verdict(source, back.carve);
-        res.preserveOutput[name] = back.carve;
-        const warnings = [...(forward.warnings ?? []), ...(back.warnings ?? [])];
-        if (warnings.length) res.preserveWarnings[name] = warnings;
-    } catch (e) {
-        res.lanes['bridge-preserve'][name] = 'err';
-        res.preserveOutput[name] = `${preserveStep}: ${clean(e.message).slice(0, 140)}`;
-        (res.errors['bridge-preserve'] ??= {})[name] = { stage: preserveStep, message: clean(e.message).slice(0, 800) };
-    }
 
     let doc;
     try {
@@ -306,7 +280,7 @@ const tally = (lane) => {
 };
 console.log(`results/carve-rt.json: ${files.length} Carve fixtures`);
 console.log(`  renderer: ${rendererNote}`);
-for (const lane of ['bridge', 'bridge-preserve', ...FORMATS]) {
+for (const lane of ['bridge', ...FORMATS]) {
     const c = tally(lane);
     console.log(
         `  ${lane.padEnd(13)} exact ${String(c.exact).padStart(2)}  ` +
