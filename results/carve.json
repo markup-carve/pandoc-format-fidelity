@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-04T22:31:34Z",
+ "generated": "2026-12-15T02:19:42Z",
  "bridgeRevision": null,
  "source": {
   "emph": "exact",
@@ -291,7 +291,7 @@
   "table_rowheadcols": "{body-rows=2 body-header-cols=1}\n| a | b |\n| c | d |\n",
   "table_multibody": "{body-rows=1,1}\n| a | b |\n| c | d |\n"
  },
- "renderer": "@markup-carve/carve 0.2.0",
+ "renderer": "@markup-carve/carve 0.2.2",
  "rendererRevision": null,
  "rt": {
   "source": {

@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-04T22:31:34Z",
+ "generated": "2026-12-15T02:19:44Z",
  "pandoc": "pandoc 3.14",
  "bridge": "node_modules/@markup-carve/pandoc-carve/dist/index.js",
  "bridgeRevision": null,
- "renderer": "@markup-carve/carve 0.2.0",
+ "renderer": "@markup-carve/carve 0.2.2",
  "rendererRevision": null,
  "formats": [
   "markdown",
