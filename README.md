@@ -228,7 +228,7 @@ grid.
 identical probes:
 
 ```
-npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.0 @markup-carve/carve@0.2.0
+npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.1 @markup-carve/carve@0.2.2
 make carve CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
 ```
 
