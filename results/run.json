@@ -1,10 +1,10 @@
 {
- "date": "2026-12-04T22:06:13Z",
+ "date": "2026-12-17T12:41:03Z",
  "pandoc": {
-  "version": "3.14",
-  "banner": "pandoc 3.14",
+  "version": "3.15",
+  "banner": "pandoc 3.15",
   "binary": "pandoc",
-  "pinned": "3.14",
+  "pinned": "3.15",
   "is_pin": true,
   "api": [
    1,
@@ -14,8 +14,8 @@
   ]
  },
  "probes": 66,
- "commit": "480beef",
+ "commit": "592aec7",
  "dirty": true,
- "python": "3.12.3",
+ "python": "3.14.10",
  "platform": "Linux-x86_64"
 }

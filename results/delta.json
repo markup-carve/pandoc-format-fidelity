@@ -1,31 +1,7 @@
 {
- "generated": "2026-12-04T22:31:47Z",
+ "generated": "2026-12-17T12:42:54Z",
  "baseline": {
   "dir": "results-baseline",
-  "run": {
-   "date": "2026-11-05T15:02:15Z",
-   "pandoc": {
-    "version": "3.13",
-    "banner": "pandoc 3.13",
-    "binary": "pandoc",
-    "pinned": "3.13",
-    "is_pin": true,
-    "api": [
-     1,
-     23,
-     1,
-     2
-    ]
-   },
-   "probes": 66,
-   "commit": "c75855c",
-   "dirty": true,
-   "python": "3.14.8",
-   "platform": "Linux-x86_64"
-  }
- },
- "candidate": {
-  "dir": "results",
   "run": {
    "date": "2026-12-04T22:06:13Z",
    "pandoc": {
@@ -45,6 +21,30 @@
    "commit": "480beef",
    "dirty": true,
    "python": "3.12.3",
+   "platform": "Linux-x86_64"
+  }
+ },
+ "candidate": {
+  "dir": "results",
+  "run": {
+   "date": "2026-12-17T12:41:03Z",
+   "pandoc": {
+    "version": "3.15",
+    "banner": "pandoc 3.15",
+    "binary": "pandoc",
+    "pinned": "3.15",
+    "is_pin": true,
+    "api": [
+     1,
+     23,
+     1,
+     2
+    ]
+   },
+   "probes": 66,
+   "commit": "592aec7",
+   "dirty": true,
+   "python": "3.14.10",
    "platform": "Linux-x86_64"
   }
  },
@@ -76,9 +76,39 @@
  },
  "changes": [
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "bulletlist",
+   "lane": "matrix",
+   "format": "man",
+   "probe": "table_colspan",
+   "from": "same",
+   "to": "diff",
+   "direction": "better",
+   "class": "structure",
+   "weight": 2
+  },
+  {
+   "lane": "matrix",
+   "format": "man",
+   "probe": "table_rowspan",
+   "from": "same",
+   "to": "diff",
+   "direction": "better",
+   "class": "structure",
+   "weight": 2
+  },
+  {
+   "lane": "matrix",
+   "format": "ms",
+   "probe": "table_colspan",
+   "from": "same",
+   "to": "diff",
+   "direction": "better",
+   "class": "structure",
+   "weight": 2
+  },
+  {
+   "lane": "matrix",
+   "format": "ms",
+   "probe": "table_rowspan",
    "from": "same",
    "to": "diff",
    "direction": "better",
@@ -87,18 +117,8 @@
   },
   {
    "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "codeblock_lang",
-   "from": "diff",
-   "to": "same",
-   "direction": "worse",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "deflist",
+   "format": "man",
+   "probe": "table_colspan",
    "from": "same",
    "to": "diff",
    "direction": "better",
@@ -107,18 +127,8 @@
   },
   {
    "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "emph",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "lineblock",
+   "format": "man",
+   "probe": "table_rowspan",
    "from": "same",
    "to": "diff",
    "direction": "better",
@@ -126,111 +136,61 @@
    "weight": 2
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "linebreak",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "latex",
+   "probe": "table_colspan",
+   "from": "lossy",
+   "to": "canonical",
    "direction": "better",
    "class": "structure",
    "weight": 2
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "link",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "latex",
+   "probe": "table_foot",
+   "from": "lossy",
+   "to": "canonical",
    "direction": "better",
    "class": "content",
    "weight": 3
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "math_display",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "latex",
+   "probe": "table_rowspan",
+   "from": "lossy",
+   "to": "canonical",
    "direction": "better",
    "class": "structure",
    "weight": 2
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "ol_delim_paren",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "ol_start",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "man",
+   "probe": "linebreak",
+   "from": "lossy",
+   "to": "exact",
    "direction": "better",
    "class": "structure",
    "weight": 2
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "ol_style_alpha",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "ol_style_roman",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "orderedlist",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "man",
+   "probe": "table_colspan",
+   "from": "lossy",
+   "to": "canonical",
    "direction": "better",
    "class": "structure",
    "weight": 2
   },
   {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "strong",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "presentation",
-   "weight": 1
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "subscript",
-   "from": "same",
-   "to": "diff",
-   "direction": "better",
-   "class": "structure",
-   "weight": 2
-  },
-  {
-   "lane": "roundtrip",
-   "format": "pptx",
-   "probe": "superscript",
-   "from": "same",
-   "to": "diff",
+   "lane": "exact",
+   "format": "man",
+   "probe": "table_rowspan",
+   "from": "lossy",
+   "to": "canonical",
    "direction": "better",
    "class": "structure",
    "weight": 2
@@ -239,16 +199,12 @@
  "exempt": [],
  "structural": [],
  "tally": {
-  "regressions": 1,
-  "improvements": 15,
+  "regressions": 0,
+  "improvements": 12,
   "unknown": 0,
-  "regression_weight": 1,
-  "regressions_by_lane": {
-   "roundtrip": 1
-  },
-  "regressions_by_class": {
-   "presentation": 1
-  }
+  "regression_weight": 0,
+  "regressions_by_lane": {},
+  "regressions_by_class": {}
  },
  "breaches": [],
  "status": "ok"
