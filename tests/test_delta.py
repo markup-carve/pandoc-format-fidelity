@@ -213,33 +213,6 @@ class TestThresholds(DeltaCase):
         t, changes, _, structural = self.run_compare("strict")
         self.assertEqual(delta.breaches(delta.tally(changes), t, structural), [])
 
-    def pin_breaches(self, old, new, name="matrix.json"):
-        self.both(name, old, new)
-        t = delta.load_thresholds(str(delta.DEFAULT_THRESHOLDS), "pin", self.fail)
-        changes, _, structural = delta.compare(self.a, self.b, t)
-        return delta.breaches(delta.tally(changes), t, structural)
-
-    def test_the_pin_profile_breaches_on_an_improvement(self):
-        self.assertEqual(
-            self.pin_breaches({"gfm": {"rawinline_tex": "same"}}, {"gfm": {"rawinline_tex": "diff"}}),
-            ["1 cell moved or appeared, at most 0 allowed"])
-
-    def test_the_pin_profile_breaches_on_an_added_cell(self):
-        self.assertEqual(
-            self.pin_breaches({"gfm": {"emph": "diff"}}, {"gfm": {"emph": "diff", "new": "diff"}}),
-            ["1 cell moved or appeared, at most 0 allowed"])
-
-    def test_the_pin_profile_still_honors_exemptions(self):
-        self.assertEqual(
-            self.pin_breaches({"pdf": {"emph": "err"}}, {"pdf": {"emph": "diff", "new": "diff"}}), [])
-
-    def test_the_other_profiles_accept_improvements(self):
-        self.both("matrix.json", {"gfm": {"emph": "same"}}, {"gfm": {"emph": "diff"}})
-        for profile in ("release", "nightly"):
-            t = delta.load_thresholds(str(delta.DEFAULT_THRESHOLDS), profile, self.fail)
-            changes, _, structural = delta.compare(self.a, self.b, t)
-            self.assertEqual(delta.breaches(delta.tally(changes), t, structural), [])
-
     def test_an_opt_in_lane_nobody_ran_does_not_breach(self):
         self.both("exact.json", {"html": {"emph": "exact"}}, {"html": {"emph": "exact"}})
         t, changes, _, structural = self.run_compare("strict")

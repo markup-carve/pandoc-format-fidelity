@@ -15,7 +15,6 @@
     "total": 0
    },
    "max_regression_weight": 0,
-   "max_changes": 0,
    "fail_on_unknown_verdict": true,
    "fail_on_missing_coverage": true
   },

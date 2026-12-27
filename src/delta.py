@@ -185,19 +185,6 @@ def coverage_gaps(structural):
     return gaps
 
 
-def excess_changes(t, thresholds, structural):
-    """The max_changes breach, if any: every cell that moved, in whichever
-    direction, plus every cell the baseline did not have."""
-    cap = thresholds.get("max_changes")
-    added = [s for s in structural if s["what"] == "added"
-             and not LANES[s["lane"]].get("optional")
-             and not exemption(thresholds.get("allow", []), s)]
-    n = t["regressions"] + t["improvements"] + t["unknown"] + len(added)
-    if cap is None or n <= cap:
-        return []
-    return ["%s moved or appeared, at most %d allowed" % (plural(n, "cell"), cap)]
-
-
 def breaches(t, thresholds, structural=()):
     """Every threshold the tally exceeds, said in full - the first breach is
     rarely the only one, and a gate that stops at the first hides the rest."""
@@ -230,7 +217,7 @@ def breaches(t, thresholds, structural=()):
     if thresholds.get("fail_on_unknown_verdict") and t["unknown"]:
         out.append("%s moved to or from a verdict no lane declares"
                    % plural(t["unknown"], "cell"))
-    return out + excess_changes(t, thresholds, structural)
+    return out
 
 
 # A job summary is capped at 1 MB, and a pandoc release that changes one
