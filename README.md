@@ -292,9 +292,10 @@ rendered. Raw HTML is compared with the renderer's `rawHtml` option enabled.
   document had. The epub reader invents a date, a uuid and a language on every
   read; carrying those back would put three frontmatter lines the author never
   wrote in front of every fixture and read as loss. The same lane strips the
-  container chrome epub, fb2 and ipynb wrap a document in, exactly as the exact
-  lane does - before that, epub scored 0 of 40 for a reason that had nothing to do
-  with epub.
+  container chrome epub, fb2 and ipynb wrap a document in, and the section djot,
+  epub and fb2 wrap a heading in - before that, epub scored 0 of 40 for a reason
+  that had nothing to do with epub. A `::: section` or `::: cell` the source wrote
+  itself is content and stays.
 - The dashboard's date is the date of the last **committed** measurement, not of
   the last build. The two pages under `docs/` quote the run they describe, so they
   are regenerated and committed together with `results/`.
