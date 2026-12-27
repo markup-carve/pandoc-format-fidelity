@@ -263,6 +263,13 @@ class TestMain(DeltaCase):
         self.assertEqual(len(lines), 2)
         self.assertEqual(json.loads(lines[0])["delta"]["status"], "ok")
 
+    def test_a_change_of_the_scoring_rules_is_recorded(self):
+        self.both("exact.json", {"html": {"emph": "exact"}}, {"html": {"emph": "exact"}})
+        log, out = (pathlib.Path(self.tmp.name) / n for n in ("history.jsonl", "delta.json"))
+        self.run_main(["--record", str(log), "--json", str(out), "--rescored", "One cell drops."])
+        for path in (log, out):
+            self.assertEqual(json.loads(path.read_text(encoding="utf-8"))["rescored"], "One cell drops.")
+
     def test_the_markdown_summary_names_the_direction_of_every_row(self):
         """The job summary had regressions and improvements in one table with
         nothing telling them apart, which read as all-bad."""

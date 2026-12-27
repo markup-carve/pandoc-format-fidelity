@@ -154,6 +154,11 @@ has judged the new results.
 `--record results/history.jsonl` appends one summary line per run, which is what
 the dashboard's trend line reads.
 
+When the scoring rules themselves change, measure the baseline again with the new
+rules, so that the delta still compares two pandocs, and pass `--rescored "<what
+that did to the published numbers>"`. The delta cannot show that drop, so the
+dashboard and the trend print the text.
+
 The delta earned its place on its first real run: it caught 33 `pptx` cells that
 had turned into errors, which turned out to be `pandoc server` answering 503
 under eight concurrent workers rather than anything about pptx. The writer lane

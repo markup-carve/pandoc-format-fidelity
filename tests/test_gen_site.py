@@ -97,6 +97,9 @@ class SiteTests(unittest.TestCase):
             delta["candidate"]["run"] = run
             (directory / "delta.json").write_text(json.dumps(delta))
             self.assertEqual(gen_site.document(directory)["delta"]["status"], delta["status"])
+            delta["rescored"] = "One cell drops."
+            self.assertIn("<b>Scoring rules changed.</b> One cell drops.", gen_dashboard.table_delta(delta))
+            self.assertIn("scoring rules changed", gen_dashboard.delta_status(delta, run))
             run["date"] = "2030-01-01T00:00:00Z"
             (directory / "run.json").write_text(json.dumps(run))
             self.assertEqual(gen_site.document(directory)["delta"],
