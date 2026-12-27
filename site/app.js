@@ -37,6 +37,10 @@ function listRows() {
   })
 }
 const carveBadge = () => el('span', 'Carve', { class: 'carve-badge', title: 'pandoc-carve bridge lane, not a pandoc writer; left out of the medians' })
+// Pandoc's format names; `markdown` reads as the standard and is not.
+const dialects = { markdown: "Pandoc's dialect", commonmark_x: 'with Pandoc extensions', commonmark: 'the standard', gfm: "GitHub's" }
+const dialectBadge = name => el('span', dialects[name], { class: 'reference-badge' })
+
 function charts() {
   $('carve-note').hidden = !Object.values(data.rows).some(row => row.carve)
   tooltip.hidden = true
@@ -68,6 +72,7 @@ function charts() {
     const nameLabel = el('span', undefined, { class: 'format-label' })
     nameLabel.append(el('span', name, { class: 'bar-name' }))
     if (name === 'native') nameLabel.append(el('span', 'reference', { class: 'reference-badge', title: "Pandoc's own AST" }))
+    if (dialects[name]) nameLabel.append(dialectBadge(name))
     if (row.carve) nameLabel.append(carveBadge())
     wrapper.append(nameLabel, bar, el('span', row.semantic_content ? `${row.semantic_content.pct}%` : 'n/a', { class: 'score' }))
     $('leaderboard-bars').append(wrapper)
@@ -77,6 +82,7 @@ function charts() {
     body.append(tr)
     const severityRow = el('div', undefined, { class: row.carve ? 'severity-row is-carve' : 'severity-row' })
     const severityName = el('span', name, { class: 'bar-name' })
+    if (dialects[name]) severityName.append(dialectBadge(name))
     if (row.carve) severityName.append(carveBadge())
     severityRow.append(severityName)
     for (const cls of ['content', 'structure', 'presentation']) {
