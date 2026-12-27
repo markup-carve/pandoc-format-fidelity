@@ -230,12 +230,18 @@ function restore() {
   const format = query.get('format'), probe = query.get('probe')
   if (data.lanes[$('lane').value].grid[format]?.[probe]) openDetail(format, probe, null, false)
 }
+// Only a git checkout reports a revision, so its numbers are ahead of the package on npm.
+const developmentBuild = ({ bridgeRevision: revision }) => revision
+  ? [' Measured with a development build of the bridge, not a release: ', el('a', revision.slice(0, 12), { href: `https://github.com/markup-carve/pandoc-carve/commit/${revision}` }), '.']
+  : []
+
 function carve() {
   const content = $('carve-content'), rt = data.carve_rt
   if (!rt.measured) {
     content.append(el('p', 'Carve round trip: not measured in this run.'))
     return
   }
+  $('carve-mode').append(...developmentBuild(rt))
   const legend = el('div', undefined, { class: 'legend' })
   rt.order.forEach(v => legend.append(el('span', `${glyphs[v] ?? '?'} ${v}`, { class: tone(rt.rank, v) })))
   const scroll = el('div', undefined, { class: 'table-scroll' }), table = el('table', undefined, { id: 'carve-grid', 'aria-label': 'Carve fixtures by lane' })
@@ -350,9 +356,7 @@ function render() {
   if (!data.carve.measured) $('explorer').append(el('p', 'Carve bridge: not measured in this run.'))
   data.downloads.forEach(name => $('download-links').append(el('a', name, { href: `data/${encodeURIComponent(name)}`, download: '' })))
   provenance(run)
-  // Only a git checkout reports a revision, so its numbers are ahead of the package on npm.
-  const revision = data.carve.bridgeRevision
-  if (revision) $('carve-note').append(' Measured with a development build of the bridge, not a release: ', el('a', revision.slice(0, 12), { href: `https://github.com/markup-carve/pandoc-carve/commit/${revision}` }), '.')
+  $('carve-note').append(...developmentBuild(data.carve))
   charts(); restore(); carve(); trend()
   for (const id of ['sort', 'scope']) $(id).addEventListener('change', charts)
   for (const id of Object.keys(stateKeys)) {
