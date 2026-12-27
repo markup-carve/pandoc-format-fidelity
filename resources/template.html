@@ -39,16 +39,16 @@
     beside it: the content came back but the writer restyled it - a default-aligned
     column reported as left-aligned, a measured column width where the source gave
     none, raw <code>tex</code> for raw <code>latex</code>, a heading id invented by
-    <code>--auto_identifiers</code>. Counting those as loss overstates pandoc's markdown by eleven probes, so they get their own column instead of being folded either way.</p>
+    <code>--auto_identifiers</code>. Counting those as loss overstates pandoc's markdown by {{MARKDOWN_CANONICAL}} probes, so they get their own column instead of being folded either way.</p>
     <p>Every writer runs with <code>--wrap=preserve</code>. Without it a wrapping
     writer turns a SoftBreak into a space, and the probe reads as "cannot express" for
     a distinction the format handles fine - that alone moved 45 writers.</p>
     <p>These measurements use released pandoc {{PANDOCV}} and were refreshed on
     {{RUNDATE}}. The current comparison with the preceding measurement is in
     <code>results/delta.json</code>; dated comparisons are in
-    <code>results/history.jsonl</code>. Carve source, exchange AST, and export-format
+    <code>results/history.jsonl</code>.<!--if carve--> Carve source, exchange AST, and export-format
     round trips have separate results below, with the bridge and renderer revisions
-    recorded alongside them.</p>
+    recorded alongside them.<!--endif--></p>
     <p>Expressiveness is the ceiling; exact round-trip is the floor. Between them sits
     everything that renders correctly but cannot be parsed back - which is most of it.</p>
   </div>
@@ -56,9 +56,9 @@
 
 <section>
   <p class="eyebrow">Headline</p>
-  <h2>Seven things the matrix says</h2>
+  <h2><!--if carve-->Seven<!--else-->Six<!--endif--> things the matrix says</h2>
   <div class="findings">
-    <div class="finding">
+    <!--if carve--><div class="finding">
       <span class="num">{{CARVE_AST_EXACT}} / {{CARVE_SOURCE_EXACT}}</span>
       <h3>Carve at the bridge boundary</h3>
       <p>Carve is not a pandoc format; it enters through the pandoc-carve bridge, put
@@ -67,17 +67,14 @@
       via <code>.crv</code> source, {{CARVE_SOURCE_EXPRESSED}} and
       {{CARVE_SOURCE_EXACT}}. These scores describe the bridge boundary. Exporting
       through another format adds that format's losses, measured separately below.</p>
-    </div>
+    </div><!--endif-->
     <div class="finding">
-      <span class="num">63/{{NPROBE}}</span>
+      <span class="num">{{HTML_EXPRESSED}}/{{NPROBE}}</span>
       <h3>HTML is the ceiling for real formats</h3>
-      <p>html, html4/5 and every HTML-backed slide writer
-      (revealjs, s5, slidy, slideous, dzslides) hit 63. The epub writers and
-      chunkedhtml land one behind for different reasons: epub still folds a SoftBreak
-      into a space, chunkedhtml spends a heading level splitting files. The three
-      every one of them misses are latex raw inline and raw block (dropped on purpose)
-      and the <code>1)</code> vs <code>1.</code> list delimiter. Nothing else in
-      pandoc's AST is beyond them.</p>
+      <p>{{HTML_PEERS}} express {{HTML_EXPRESSED}} probes and {{HTML_MISSES}}.
+      Raw LaTeX is dropped on purpose. epub expresses {{EPUB_EXPRESSED}} and
+      {{EPUB_MISSES}}; chunkedhtml expresses {{CHUNKEDHTML_EXPRESSED}} and
+      {{CHUNKEDHTML_MISSES}}.</p>
     </div>
     <div class="finding">
       <span class="num">{{HTML_ATTRS}} / {{NATTR}}</span>
@@ -93,15 +90,18 @@
       <h3>Only HTML and JATS do the whole table model</h3>
       <p>Pandoc's table type has row groups, a row-head-column count, a foot, and
       attributes on the table, each row and each cell. Only the HTML family and JATS
-      express all eleven table probes in their own markup - commonmark and
-      markdown_strict also reach eleven, by falling back to a raw HTML block. LaTeX,
-      typst, docx, ODT and asciidoc manage nine; djot and markua six; org five.</p>
+      express all {{NTABLE}} table probes in their own markup - commonmark and
+      markdown_strict fall back to a raw HTML block. The writers that reach
+      {{NTABLE}} are {{TABLE_FULL}}. LaTeX expresses {{LATEX_TABLE}},
+      typst {{TYPST_TABLE}}, docx {{DOCX_TABLE}}, ODT {{ODT_TABLE}},
+      asciidoc {{ASCIIDOC_TABLE}}, djot {{DJOT_TABLE}}, markua {{MARKUA_TABLE}} and
+      org {{ORG_TABLE}}.</p>
     </div>
     <div class="finding">
       <span class="num">{{MARKDOWN_EXACT}}/{{NPROBE}}</span>
       <h3>Pandoc Markdown as interchange text</h3>
-      <p>It keeps <i>both</i> html and latex raw passthrough - 4/4 raw, matched only by
-      commonmark_x, markdown_mmd and muse. It returns {{MARKDOWN_EXACT}} probes exactly;
+      <p>The document writers that keep <i>both</i> html and latex raw passthrough,
+      {{NRAW}}/{{NRAW}} raw, are {{RAW_FULL}}. Markdown returns {{MARKDOWN_EXACT}} probes exactly;
       html returns {{HTML_EXACT}}, commonmark_x {{COMMONMARK_X_EXACT}},
       epub {{EPUB_EXACT}}, and djot {{DJOT_EXACT}}.</p>
     </div>
@@ -113,12 +113,13 @@
       and the usual document metadata. The metadata grid gives each key's result.</p>
     </div>
     <div class="finding">
-      <span class="num">0</span>
+      <span class="num">{{PPTX_EXACT}}</span>
       <h3>pptx and rtf are one-way doors</h3>
-      <p>The pptx writer expresses 40 features; its reader recovers none of them
-      exactly - it is a text extractor with slide headers. rtf writes 40 and
-      round-trips 26, dropping code, notes, blockquotes and every ordered-list style;
-      bullets and nesting do come back.</p>
+      <p>The pptx writer expresses {{PPTX_EXPRESSED}} features, {{PPTX_ROUNDTRIP}} of
+      them still tell the two inputs apart when read back, and {{PPTX_EXACT}} come back
+      exactly: the reader puts a slide heading in front of every document. rtf writes
+      {{RTF_EXPRESSED}} and round-trips {{RTF_ROUNDTRIP}}. Its reader loses
+      {{RTF_DROPPED}}.</p>
     </div>
   </div>
 </section>
@@ -130,9 +131,12 @@
     <p>Carve has no pandoc reader or writer - it reaches pandoc through
     <a href="https://github.com/markup-carve/pandoc-carve">pandoc-carve</a>, which maps
     the Pandoc AST to Carve's own AST and back. That is a different code path from a
-    built-in reader/writer pair, but it answers the same user-facing question, so the identical {{NPROBE}} probes were run through it. Two lanes were measured: through
+    built-in reader/writer pair.<!--if carve--> It answers the same user-facing question, so the identical {{NPROBE}} probes were run through it. Two lanes were measured: through
     <code>.crv</code> source (what <code>pandoc-carve report.docx -o report.crv</code>
-    produces) and through the Carve exchange AST, which skips the source layer.</p>
+    produces) and through the Carve exchange AST, which skips the source layer.<!--else--> That
+    path is measured separately and was not part of this run:
+    <code>make carve CARVE_BRIDGE=&lt;path to dist/index.js&gt;</code> measures it.<!--endif--></p>
+    <!--if carve-->
     <div class="scroll">{{TCARVE}}</div>
     <p>Carve source returns {{CARVE_SOURCE_ATTRS_EXACT}} of {{NATTR}} attribute
     probes, {{CARVE_SOURCE_RAW_EXACT}} of {{NRAW}} raw-content probes, and
@@ -144,41 +148,21 @@
     djot {{DJOT_EXPRESSED}} / {{DJOT_EXACT}}, gfm {{GFM_EXPRESSED}} / {{GFM_EXACT}}.
     The Carve source lane expresses {{CARVE_SOURCE_EXPRESSED}} features,
     and the AST lane {{CARVE_AST_EXPRESSED}}.</p>
+    <!--endif-->
     <h3>Carve source round trips</h3>
     {{TCARVERT}}
-    <h3>What Carve does not carry, and why</h3>
-    <ul class="notes">
-      <li><b>Column widths now cross exactly.</b> Carve's positional
-      <code>widths</code> metadata maps to Pandoc <code>ColWidth</code>, in both
-      source and AST lanes.</li>
-      <li><b>Example-list numbering</b> (<code>(@)</code>) has no Carve form. The list
-      is emitted as a decimal list, so the resolved numbers survive but the
-      document-wide counter that makes separate lists renumber each other does not.
-      Neither lane returns its document-wide counter.</li>
-      <li><b>Multiple row groups remain source-only loss.</b> They survive whole
-      through <code>pandocToCarveAst</code>, while source merges body boundaries and
-      reports that flattening. A table foot now crosses through ListTable's
-      <code>footer-rows</code>.</li>
-      <li><b>Column alignment now has a column-level spelling.</b> Positional
-      <code>aligns</code> metadata preserves it even without a header row.</li>
-      <li><b>Citations come back as citations, without their definitions.</b> Quoted
-      text, citations and block cells used to change AST shape on the way back and now
-      return unchanged. What a citation still cannot carry is the bibliography - the
-      bridge's own warning says entries live in pandoc metadata, so it emits no
-      <code>[@key]:</code> definitions and an undefined key renders verbatim. The probe
-      carries no bibliography, so that part is the bridge's account, not a measurement
-      here.</li>
-    </ul>
+    <!--if carve--><h3>What does not come back exactly</h3>
+    <ul class="notes">{{CARVE_LOSSES}}</ul><!--endif-->
   </section>
 
 <section>
   <p class="eyebrow">Table 1</p>
   <h2>Writer expressiveness, all {{NWRITE}} output formats</h2>
   <p class="col dim">How many of the {{NPROBE}} features the writer can represent at all,
-  broken out by group. Groups: 16 inline, 9 block, 10 list, 11 table, {{NATTR}} attribute,
-  4 raw-passthrough probes. A raw score of 2/4 is normal and correct - a writer
+  broken out by group. Groups: {{NINLINE}} inline, {{NBLOCK}} block, {{NLIST}} list, {{NTABLE}} table, {{NATTR}} attribute,
+  {{NRAW}} raw-passthrough probes. A raw score of 2/{{NRAW}} is normal and correct - a writer
   should emit raw content aimed at itself and drop raw content aimed at another target.
-  The two highlighted rows are Carve through pandoc-carve, not pandoc built-ins.</p>
+  <!--if carve-->The two highlighted rows are Carve through pandoc-carve, not pandoc built-ins.<!--endif--></p>
   <div class="scroll">{{T1}}</div>
 </section>
 
@@ -199,9 +183,10 @@
   <p class="eyebrow">Table 3</p>
   <h2>Which elements are hard</h2>
   <p class="col dim">Sorted by how rarely a feature makes it through a round-trip intact.
-  Nothing is universal - opml's reader rejects almost every probe - but emphasis returns
-  exactly in 32 of the 34 readers and bullet lists in 31, where example lists and cell
-  alignment manage one each and citations two.</p>
+  Nothing is universal - opml keeps {{OPML_ROUNDTRIP}} of the {{NPROBE}} features - but of the
+  {{NCOMPARED}} readers besides native, emphasis returns exactly in {{EMPH_READERS}} and bullet
+  lists in {{BULLET_READERS}}, against {{EXAMPLE_READERS}} for example lists,
+  {{CELL_ALIGN_READERS}} for cell alignment and {{CITE_READERS}} for citations.</p>
   <div class="scroll">{{T3}}</div>
 </section>
 
@@ -226,25 +211,26 @@
     <code>xml</code> are the AST itself and score {{NPROBE}}/{{NPROBE}} by construction. For anything
     that has to render, <code>html5</code> and <code>epub3</code> are the practical
     maximum.</p>
-    <p><b>Need it back later.</b> <code>carve</code> through pandoc-carve returns {{CARVE_SOURCE_EXACT}} probes
-    exactly ({{CARVE_AST_EXACT}} via its AST); <code>markdown</code> returns
-    {{MARKDOWN_EXACT}} and <code>commonmark_x</code> {{COMMONMARK_X_EXACT}}.
-    For metadata, scores out of ten are: markdown {{MARKDOWN_META}} and
-    Carve source {{CARVE_SOURCE_META}}.</p>
-    <p><b>Print and typesetting.</b> <code>latex</code> 54 and <code>beamer</code> 55 lead,
-    <code>typst</code> 53 is close and loses mostly attributes, <code>context</code> 50
-    has the better table story but no raw passthrough at all.</p>
+    <p><b>Need it back later.</b> <!--if carve--><code>carve</code> through pandoc-carve returns {{CARVE_SOURCE_EXACT}} probes
+    exactly ({{CARVE_AST_EXACT}} via its AST); <!--endif--><code>markdown</code> returns
+    {{MARKDOWN_EXACT}} and <code>commonmark_x</code> {{COMMONMARK_X_EXACT}}<!--if carve--><!--else--> probes exactly<!--endif-->.
+    For metadata, scores out of ten are: markdown {{MARKDOWN_META}}<!--if carve--> and
+    Carve source {{CARVE_SOURCE_META}}<!--else--> and commonmark_x {{COMMONMARK_X_META}}<!--endif-->.</p>
+    <p><b>Print and typesetting.</b> <code>latex</code> {{LATEX_EXPRESSED}} and <code>beamer</code> {{BEAMER_EXPRESSED}} lead,
+    <code>typst</code> {{TYPST_EXPRESSED}} is close and loses mostly attributes.
+    <code>context</code> {{CONTEXT_EXPRESSED}} expresses {{CONTEXT_TABLE}} table probes to latex's
+    {{LATEX_TABLE}}, and {{CONTEXT_RAW}} of {{NRAW}} raw ones.</p>
     <p><b>Word processing.</b> <code>docx</code> expresses {{DOCX_EXPRESSED}} probes and
     <code>odt</code> {{ODT_EXPRESSED}}. They express {{DOCX_ATTRS}} and
     {{ODT_ATTRS}} attribute probes respectively. <code>icml</code> keeps layout but
     almost no attributes.</p>
-    <p><b>Structured publishing.</b> <code>jats</code> 54 is the strongest XML target and
-    the only non-HTML writer with the complete table model; docbook and tei trail at
-    42 and 40.</p>
+    <p><b>Structured publishing.</b> <code>jats</code> {{JATS_EXPRESSED}} is the strongest XML target and
+    the only non-HTML one with the complete table model in its own markup; docbook and tei
+    trail at {{DOCBOOK_EXPRESSED}} and {{TEI_EXPRESSED}}.</p>
     <p><b>Importing.</b> The best sources are html, docx, latex, jats, org, rst,
     mediawiki and markdown. Avoid pptx and rtf as inputs when structure matters.
-    Twelve input formats - bits, creole, csv, endnotexml, mdoc, pod, ris, tikiwiki,
-    tsv, twiki, vimwiki, xlsx - have no matching writer and are not measured here.</p>
+    {{NNOWRITER}} input formats have no matching writer and are not measured here:
+    {{NOWRITER}}.</p>
     <p><b>Not document writers at all.</b> <code>csljson</code>, <code>bibtex</code> and
     <code>biblatex</code> serialize the <code>references</code> metadata and emit nothing
     for body content; <code>opml</code> keeps only the heading outline. Their low scores
@@ -266,19 +252,18 @@
     it. Treat that one row as noise.</li>
     <li><b>Dropping foreign raw is correct.</b> An html writer discarding
     <code>RawBlock "latex"</code> is target routing working as designed, not a coverage
-    gap. Only formats that host both (markdown, commonmark_x, markdown_mmd, muse)
-    reach 4/4.</li>
+    gap. Only formats that host both ({{RAW_FULL}}) reach {{NRAW}}/{{NRAW}}.</li>
     <li><b>Defaults only.</b> No extension tuning, no <code>--columns</code>, no custom
     templates. Turning on <code>markdown_strict+raw_html</code> or similar moves these
     numbers.</li>
     <li><b>One feature at a time.</b> Interactions are untested - a format may keep
     an id on a heading and lose it on a heading inside a table cell.</li>
-    <li><b>Carve is measured through a bridge.</b> The <code>carve</code> and
+    <!--if carve--><li><b>Carve is measured through a bridge.</b> The <code>carve</code> and
     <code>carve-ast</code> rows come from pandoc-carve's own converters, not from a
     pandoc reader/writer pair. Same probes, same two questions - but a library
     written against the Pandoc AST has an easier job than a writer constrained by an
     existing file format's syntax. Read the comparison as "what a user gets", not as
-    a like-for-like implementation contest.</li>
+    a like-for-like implementation contest.</li><!--endif-->
     <li><b>pdf scores zero because its engine is missing</b>, not because the format is
     poor. The writer shells out to an external TeX binary that is not installed here, so
     every pdf conversion errors and the row reads 0. Its real fidelity is LaTeX's, minus
@@ -287,7 +272,7 @@
     unzipping and dropping the members that carry a timestamp -
     <code>core.xml</code>, <code>app.xml</code>, <code>meta.xml</code>. On the path the
     writer lane actually uses - pandoc's server with <code>standalone</code> off - all
-    75 checkable writers re-emit byte-identical output for identical input, pdf excepted
+    {{NCHECKABLE}} checkable writers re-emit byte-identical output for identical input, pdf excepted
     because it errors; <code>make controls</code> reruns that check. Standalone output is
     not reproducible in the same way: a CLI epub embeds a
     random <code>urn:uuid</code> in <code>content.opf</code> and <code>toc.ncx</code>,

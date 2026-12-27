@@ -180,6 +180,8 @@ function openDetail(format, probe, button, focus = true) {
   }
   if (data.carve.measured && ['source', 'ast'].includes(format)) {
     $('detail-verdicts').append(el('li', `Carve round trip: ${data.carve.rt?.[format]?.[probe] ?? 'not measured'}`))
+    const failure = data.carve.errors?.[format]?.[probe]
+    if (failure) $('detail-verdicts').append(el('li', `Carve bridge error: ${failure}`))
     for (const warning of data.carve.warnings?.[probe] ?? []) $('detail-verdicts').append(el('li', `Warning: ${warning}`))
   }
   $('rich-ast').textContent = input ? JSON.stringify(input.rich, null, 2) : 'Metadata is measured separately from the rich/degraded probe ASTs.'

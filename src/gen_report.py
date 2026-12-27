@@ -1,4 +1,5 @@
 import json
+import re
 from html import escape
 from probes import PROBES
 import scoreboard
@@ -100,7 +101,8 @@ def table2():
 
 DOT = {"exact": '<b class="dot ok" title="exact"></b>',
        "diff": '<b class="dot mid" title="expressed, but not recovered exactly"></b>',
-       "same": '<b class="dot low" title="cannot be expressed"></b>'}
+       "same": '<b class="dot low" title="cannot be expressed"></b>',
+       "err": '<span class="small dim" title="the conversion failed">err</span>'}
 
 def table3():
     wf = [f for f in W if f not in ("json", "xml", "native") and f not in CARVE]
@@ -113,19 +115,22 @@ def table3():
     rows.sort()
     out = ['<table class="grid"><thead><tr><th class="l">element / feature</th>'
            '<th class="l">group</th><th>writers<span>/%d</span></th>'
-           '<th>exact round&#8209;trip<span>/%d</span></th>'
-           '<th>carve</th><th>carve&#8209;ast</th></tr></thead><tbody>'
-           % (len(wf), len(ef))]
+           '<th>exact round&#8209;trip<span>/%d</span></th>%s</tr></thead><tbody>'
+           % (len(wf), len(ef),
+              '<th>carve</th><th>carve&#8209;ast</th>' if CV else "")]
     for b, a, n, g in rows:
         cls = "low" if b <= 5 else ("mid" if b <= 15 else "ok")
         out.append('<tr><td class="l fmt">%s</td><td class="l dim">%s</td>'
-                   '<td>%s</td><td>%s</td><td>%s</td><td>%s</td></tr>'
+                   '<td>%s</td><td>%s</td>%s</tr>'
                    % (n, g, bar(a, len(wf), "mid"), bar(b, len(ef), cls),
-                      DOT[CV["source"][n]], DOT[CV["ast"][n]]))
+                      "<td>%s</td><td>%s</td>" % (DOT[CV["source"][n]], DOT[CV["ast"][n]])
+                      if CV else ""))
     out.append("</tbody></table>")
     return "".join(out)
 
 def tcarve():
+    if not CV:
+        return ""
     fs = ["carve-ast", "carve", "html", "markdown", "commonmark_x", "djot", "gfm"]
     out = ['<table class="grid"><thead><tr><th class="l">format</th>'
            '<th>expressed<span>/%d</span></th><th>exact<span>/%d</span></th>'
@@ -147,16 +152,71 @@ def tcarve():
             out.append("<td>%s</td>" % bar(v, TOT[g], cls))
         out.append("</tr>")
     out.append("</tbody></table>")
-    if CV and CV.get("bridgeRevision"):
+    if CV.get("bridgeRevision"):
         out.append('<p class="small dim">Bridge revision %s.</p>'
                    % escape(CV["bridgeRevision"][:12]))
-    if CV and CV.get("renderer"):
+    if CV.get("renderer"):
         revision = (" (revision " + escape(CV["rendererRevision"][:12]) + ")"
                     if CV.get("rendererRevision") else "")
         out.append('<p class="small dim">Renderer %s%s; measured %s.</p>'
                    % (escape(CV["renderer"]), revision,
                       escape(CV.get("generated", "unreported"))))
     return "".join(out)
+
+def carve_losses():
+    """Every probe a bridge lane does not return exactly, with the reason the
+    bridge gave for it."""
+    out = []
+    for lane, label in (("source", "Carve source"), ("ast", "The exchange AST")):
+        for verdict, claim in (("diff", "expresses these but does not return them exactly"),
+                               ("same", "cannot express these"),
+                               ("err", "could not be measured on these")):
+            names = [n for n in PROBES if CV[lane][n] == verdict]
+            if names:
+                out.append("<li><b>%s %s:</b> %s.</li>" % (label, claim, codes(names)))
+    reasons = {}
+    for n in PROBES:
+        if CV["source"][n] != "exact":
+            for w in CV.get("warnings", {}).get(n, []):
+                reasons.setdefault(w, []).append(n)
+    for w, names in reasons.items():
+        out.append("<li>The bridge on %s through source: %s.</li>" % (codes(names), escape(w)))
+    return "".join(out)
+
+def codes(names):
+    return ", ".join("<code>%s</code>" % n for n in names)
+
+def lost(f):
+    """Probes a writer cannot express. One it failed on (`err`) proves nothing."""
+    return [n for n in PROBES if W[f].get(n) == "same"]
+
+def unmeasured(f):
+    failed = [n for n in PROBES if W[f].get(n) == "err"]
+    return " (%s could not be measured)" % codes(failed) if failed else ""
+
+def misses(f, verb="misses"):
+    failed = unmeasured(f)
+    none = "none of the measured others" if failed else "none of the others"
+    return "%s %s%s" % (verb, codes(lost(f)) or none, failed)
+
+def beside_html(f):
+    """What a writer misses, told as an addition only where HTML misses the rest."""
+    own, shared = lost(f), lost("html")
+    if not shared or not set(shared) <= set(own):
+        return misses(f)
+    more = [n for n in own if n not in shared]
+    failed = unmeasured(f)
+    none = "misses nothing else that was measured" if failed else "misses nothing else"
+    return ("also misses " + codes(more) if more else none) + failed
+
+def full(g):
+    """The document writers that express every probe of a group."""
+    return codes(f for f in sorted(W) if f not in CARVE
+                 and f not in ("json", "xml", "native") and gscore(f, g) == TOT[g])
+
+def readers(n):
+    return str(sum(1 for f in EX if f != "native" and f not in CARVE
+                   and EX[f].get(n) == "exact"))
 
 def table4():
     out = ['<table class="grid"><thead><tr><th class="l">meta key</th>']
@@ -182,6 +242,9 @@ except FileNotFoundError:
     CARVE_RT = None
 
 html = open("resources/template.html", encoding="utf-8").read()
+# Text that only holds with the opt-in Carve lane measured, and its replacement.
+html = re.sub(r"<!--if carve-->(.*?)(?:<!--else-->(.*?))?<!--endif-->",
+              lambda m: (m[1] if CV else m[2]) or "", html, flags=re.S)
 for key, fn in [("T1", table1), ("T2", table2), ("T3", table3), ("T4", table4),
                 ("TCARVE", tcarve), ("TCARVERT", lambda: table_carve_rt(CARVE_RT))]:
     html = html.replace("{{%s}}" % key, fn())
@@ -205,9 +268,41 @@ stats = {
     # The AST serializations: every probe expressed, lossless by construction.
     "NLOSSLESS": str(sum(1 for f in W if f not in CARVE
                          and all(W[f].get(n) == "diff" for n in PROBES))),
+    # A writer that failed on every probe emitted nothing to compare.
+    "NCHECKABLE": str(sum(1 for f in W if f not in CARVE
+                          and any(W[f].get(n) != "err" for n in PROBES))),
+    "NCOMPARED": str(len(EX) - len(CARVE) - 1),
+    "HTML_PEERS": codes(f for f in sorted(W) if f not in CARVE
+                        and all(W[f].get(n) == W["html"].get(n) for n in PROBES)),
+    "HTML_MISSES": misses("html", "miss"),
+    "TABLE_FULL": full("table"),
+    "RAW_FULL": full("raw"),
+    "RTF_DROPPED": codes(n for n in PROBES
+                         if W["rtf"].get(n) == "diff" and RT["rtf"].get(n) == "same"),
+    "NOWRITER": codes(sorted(set(FMT["inputs"]) - set(FMT["outputs"]))),
+    "NNOWRITER": str(len(set(FMT["inputs"]) - set(FMT["outputs"]))),
+    "EMPH_READERS": readers("emph"),
+    "BULLET_READERS": readers("bulletlist"),
+    "EXAMPLE_READERS": readers("ol_example"),
+    "CELL_ALIGN_READERS": readers("table_cell_align"),
+    "CITE_READERS": readers("cite"),
 }
+stats["EPUB_MISSES"] = beside_html("epub")
+stats["CHUNKEDHTML_MISSES"] = beside_html("chunkedhtml")
+if CV:
+    stats["CARVE_LOSSES"] = carve_losses()
+for fmt in ["beamer", "context", "docbook", "tei", "chunkedhtml", "asciidoc", "markua",
+            "org", "latex", "typst", "docx", "odt", "djot", "rtf", "pptx", "opml"]:
+    if fmt not in W:
+        raise SystemExit(f"missing measurements for report narrative: {fmt}")
+    stats[fmt.upper() + "_EXPRESSED"] = str(wscore(fmt))
+    stats[fmt.upper() + "_TABLE"] = str(gscore(fmt, "table"))
+    stats[fmt.upper() + "_RAW"] = str(gscore(fmt, "raw"))
+    stats[fmt.upper() + "_ROUNDTRIP"] = str(rscore(fmt))
+    stats[fmt.upper() + "_EXACT"] = str(escore(fmt))
 for label, fmt in {
-    "CARVE_SOURCE": "carve", "CARVE_AST": "carve-ast", "MARKDOWN": "markdown",
+    **({"CARVE_SOURCE": "carve", "CARVE_AST": "carve-ast"} if CV else {}),
+    "MARKDOWN": "markdown",
     "HTML": "html", "COMMONMARK_X": "commonmark_x", "EPUB": "epub",
     "DJOT": "djot", "GFM": "gfm", "ODT": "odt", "DOCX": "docx",
     "JATS": "jats", "LATEX": "latex", "TYPST": "typst",
@@ -216,16 +311,18 @@ for label, fmt in {
         raise SystemExit(f"missing measurements for report narrative: {fmt}")
     stats[label + "_EXPRESSED"] = str(wscore(fmt))
     stats[label + "_EXACT"] = str(escore(fmt))
+    stats[label + "_CANONICAL"] = str(cscore(fmt))
     metadata = mscore(fmt)
     stats[label + "_META"] = "%g" % metadata if metadata is not None else "not measured"
     stats[label + "_ATTRS"] = str(gscore(fmt, "attrs"))
-for group in ["attrs", "raw", "inline"]:
+for group in GROUPS:
     stats["N" + ("ATTR" if group == "attrs" else group.upper())] = str(TOT[group])
-    stats["CARVE_SOURCE_" + group.upper() + "_EXACT"] = str(sum(
-        EX["carve"].get(name) == "exact" for name in BY[group]))
+    if CV:
+        stats["CARVE_SOURCE_" + group.upper() + "_EXACT"] = str(sum(
+            EX["carve"].get(name) == "exact" for name in BY[group]))
 for k, v in stats.items():
     html = html.replace("{{%s}}" % k, v)
-left = [k for k in ("T1", "T2", "T3", "T4", "TCARVE", "TCARVERT", *stats) if "{{%s}}" % k in html]
+left = re.findall(r"\{\{(\w+)\}\}", html)
 if left:
     raise SystemExit("unsubstituted placeholders: %s" % ", ".join(left))
 open("docs/index.html", "w", encoding="utf-8").write(html)
