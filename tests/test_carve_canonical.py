@@ -6,7 +6,7 @@ import shutil
 import subprocess
 import unittest
 
-from common import KEEP, canonical
+from common import KEEP, canonical, same
 from probes import PROBES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -27,6 +27,15 @@ MATH = {"t": "Para", "c": [{"t": "Math", "c": [{"t": "DisplayMath"}, "x"]}]}
 
 def para(text):
     return {"t": "Para", "c": [{"t": "Str", "c": text}]}
+
+
+class TestSame(unittest.TestCase):
+    def test_a_gained_final_newline_is_the_only_difference_forgiven(self):
+        code = lambda text: [{"t": "CodeBlock", "c": [["", [], []], text]}]
+        self.assertTrue(same(code("x\n"), code("x")))
+        for got, want in (("x", "x\n"), ("x\n\n", "x"), ("y", "x")):
+            self.assertFalse(same(code(got), code(want)))
+        self.assertFalse(same([para("x\n")], [para("x")]))
 
 
 @unittest.skipUnless(shutil.which("node"), "needs node")

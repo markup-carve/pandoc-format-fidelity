@@ -41,7 +41,7 @@
     none, raw <code>tex</code> for raw <code>latex</code>, a heading id invented by
     <code>--auto_identifiers</code>. Counting those as loss overstates pandoc's markdown by {{MARKDOWN_CANONICAL}} probes, so they get their own column instead of being folded either way.
     In the column width probe, a width that comes back rounded is canonical too, not a loss;
-    a dropped one is lossy.</p>
+    a dropped one is lossy. One final newline gained by a code or raw block is folded for every format.</p>
     <p>Every writer runs with <code>--wrap=preserve</code>. Without it a wrapping
     writer turns a SoftBreak into a space, and the probe reads as "cannot express" for
     a distinction the format handles fine - that alone moved 45 writers.</p>
@@ -151,7 +151,7 @@
     The Carve source lane expresses {{CARVE_SOURCE_EXPRESSED}} features,
     and the AST lane {{CARVE_AST_EXPRESSED}}.</p>
     <!--endif-->
-    <!--if carve--><p>Canonical in the weighted score: the Carve rows also fold what the pandoc-carve bridge adds for the way back to Carve: <code>carve-</code> attributes, a wrapper around a lone image or formula, and the final newline in code. This helps no other format and does not change the exact count.</p><!--endif-->
+    <!--if carve--><p>Canonical in the weighted score: the Carve rows also fold what the pandoc-carve bridge adds for the way back to Carve: <code>carve-</code> attributes and a wrapper around a lone image or formula. This helps no other format and does not change the exact count.</p><!--endif-->
     <h3>Carve source round trips</h3>
     {{TCARVERT}}
     <!--if carve--><h3>What does not come back exactly</h3>

@@ -1,5 +1,5 @@
-// The canonical verdict for the Carve lanes: common.canonical() from the
-// pandoc side, plus what the pandoc-carve bridge adds so that a document can
+// The canonical verdict for the Carve lanes: common.canonical() and
+// common.same() from the pandoc side, plus what the pandoc-carve bridge adds so that a document can
 // return to Carve unchanged. tests/test_carve_canonical.py holds the two
 // copies of canonical() together.
 const RAW_ALIAS = { tex: 'latex', html4: 'html', html5: 'html' };
@@ -36,8 +36,7 @@ const isLone = (blocks) => blocks.length === 1 && ['Para', 'Plain'].includes(blo
 /**
  * Remove what the bridge added. For the converted side only, so nothing the
  * input carried can be folded away: `carve-` attributes, the `carve-paragraph`
- * Div around a lone image or formula. same() handles the final newline Carve
- * keeps in code and raw blocks.
+ * Div around a lone image or formula.
  */
 export function withoutBridgeNotes(x) {
     if (Array.isArray(x)) return isAttr(x) ? unmark(x) : x.map(withoutBridgeNotes);
@@ -51,7 +50,7 @@ export function withoutBridgeNotes(x) {
     return { ...x, c: withoutBridgeNotes(x.c) };
 }
 
-/** Structural equality; a code or raw block may have gained one final newline. */
+/** common.same(). */
 function same(got, want) {
     if (!got || !want || typeof got !== 'object' || typeof want !== 'object') return got === want;
     if (['CodeBlock', 'RawBlock'].includes(want.t) && got.t === want.t) {
