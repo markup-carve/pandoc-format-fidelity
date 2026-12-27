@@ -263,9 +263,13 @@ grid.
 identical probes:
 
 ```
-npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.1 @markup-carve/carve@0.2.2
+npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.2 @markup-carve/carve@0.2.2
 make carve CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
 ```
+
+A bridge that runs from a git checkout is a development build. The results file then
+records its revision as `bridgeRevision`, and every page names it. To repeat such a
+measurement, check out that revision, build it, and pass its `dist/index.js`.
 
 A probe the bridge cannot convert is `err` in every grid built from this lane; the
 message is in the file's `errors` map. Without `results/carve.json` the report

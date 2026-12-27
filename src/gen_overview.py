@@ -72,7 +72,7 @@ TAGS = {"markdown": "&#8225;", "commonmark": "standard", "gfm": "GitHub"}
 out += [row(f, TAGS.get(f, ""), "", "#2a78d6", "#eb6834") for f in ROWS]
 
 src = open(OVERVIEW, encoding="utf-8").read()
-revision = (" (revision " + escape(CV["bridgeRevision"][:12]) + ")"
+revision = (", here as development build " + escape(CV["bridgeRevision"][:12]) + ", not a release"
             if CV and CV.get("bridgeRevision") else "")
 src = re.sub(r'(<span id="bridge-revision">).*?(</span>)',
              lambda m: m[1] + revision + m[2], src)

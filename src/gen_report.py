@@ -153,7 +153,7 @@ def tcarve():
         out.append("</tr>")
     out.append("</tbody></table>")
     if CV.get("bridgeRevision"):
-        out.append('<p class="small dim">Bridge revision %s.</p>'
+        out.append('<p class="small dim">Bridge: development build %s, not a release.</p>'
                    % escape(CV["bridgeRevision"][:12]))
     if CV.get("renderer"):
         revision = (" (revision " + escape(CV["rendererRevision"][:12]) + ")"

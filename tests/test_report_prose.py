@@ -86,10 +86,10 @@ class ReportProseTests(unittest.TestCase):
         for probe in ('table_multibody', 'ol_example'):
             self.assertEqual(carve['source'][probe], 'exact')
             self.assertNotIn(f'<code>{probe}</code>', now)
-        self.assertIn('<code>cite</code>', now)
-        changed = losses(self.report(carve=lambda d: d['source'].update(ol_example='same', cite='exact')))
+        self.assertIn('<code>header</code>', now.split('</li>')[0])
+        changed = losses(self.report(carve=lambda d: d['source'].update(ol_example='same', header='exact')))
         self.assertIn('<code>ol_example</code>', changed)
-        self.assertNotIn('<code>cite</code>', changed)
+        self.assertNotIn('<code>header</code>', changed.split('</li>')[0])
 
     def test_a_failed_bridge_conversion_is_shown_as_err(self):
         def fail(data):

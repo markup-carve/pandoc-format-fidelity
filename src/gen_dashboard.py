@@ -269,7 +269,7 @@ def table_carve_rt(data):
     lanes = data.get("lanes", {})
     total = len(data.get("fixtures", {}))
     order = [lane for lane in ("bridge", "bridge-preserve") if lane in lanes] + [f for f in data.get("formats", []) if f in lanes]
-    bridge = (" &middot; bridge revision " + esc(data["bridgeRevision"][:12])
+    bridge = (" &middot; bridge development build " + esc(data["bridgeRevision"][:12]) + ", not a release"
               if data.get("bridgeRevision") else "")
 
     out = ['<p class="small dim">%d Carve fixtures &middot; renderer %s &middot; %s%s</p>'

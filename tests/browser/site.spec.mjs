@@ -49,6 +49,11 @@ test('Carve bridge rows are ranked with a badge and stay out of the medians', as
   }
   await expect(page.locator('#severity-bars .is-carve')).toHaveCount(carveRows.length)
   await expect(page.locator('#carve-note')).toBeVisible()
+  // A development build is named once, also after the ranking is drawn again.
+  await page.locator('#sort').selectOption('name')
+  const revision = data.carve.bridgeRevision
+  await expect(page.locator('#carve-note a')).toHaveCount(revision ? 1 : 0)
+  if (revision) await expect(page.locator('#carve-note a')).toHaveText(revision.slice(0, 12))
 })
 test('explorer filters and deep-linked AST detail', async ({ page }) => {
   await ready(page)
