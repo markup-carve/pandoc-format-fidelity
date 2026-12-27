@@ -49,6 +49,8 @@ class TestCarveCanonical(unittest.TestCase):
     def test_a_newline_the_input_had_and_key_order_do_not_count(self):
         want = [{"t": "CodeBlock", "c": [["", [], []], "x\n"]}]
         self.assertTrue(self.verdict([{"c": [["", [], [["carve-title", "t"]]], "x\n"], "t": "CodeBlock"}], want))
+        raw = lambda text: {"t": "RawBlock", "c": ["html", text]}
+        self.assertTrue(self.verdict(want + [raw("<hr>\n")], want + [raw("<hr>")]))
 
     def test_losses_stay_losses(self):
         code = lambda text, pairs=(): [{"t": "CodeBlock", "c": [["", [], list(pairs)], text]}]

@@ -33,31 +33,34 @@ const unmark = ([id, classes, pairs]) => [id, classes, pairs.filter(([k]) => !k.
 const isLone = (blocks) => blocks.length === 1 && ['Para', 'Plain'].includes(blocks[0].t)
     && blocks[0].c.length === 1 && ['Image', 'Math'].includes(blocks[0].c[0].t);
 
-// Like common.key(): object keys in any order compare equal.
-const key = (x) => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v)
-    ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
-
 /**
  * Remove what the bridge added. For the converted side only, so nothing the
  * input carried can be folded away: `carve-` attributes, the `carve-paragraph`
- * Div around a lone image or formula, and the final newline Carve keeps in code
- * and raw blocks.
+ * Div around a lone image or formula. same() handles the final newline Carve
+ * keeps in code and raw blocks.
  */
-export function withoutBridgeNotes(x, newline = /\n$/) {
-    const strip = (i) => withoutBridgeNotes(i, newline);
-    if (Array.isArray(x)) return isAttr(x) ? unmark(x) : x.map(strip);
+export function withoutBridgeNotes(x) {
+    if (Array.isArray(x)) return isAttr(x) ? unmark(x) : x.map(withoutBridgeNotes);
     if (!x || typeof x !== 'object' || !('c' in x)) return x;
-    if (x.t === 'CodeBlock') return { ...x, c: [unmark(x.c[0]), x.c[1].replace(newline, '')] };
-    if (x.t === 'RawBlock') return { ...x, c: [x.c[0], x.c[1].replace(newline, '')] };
     if (x.t === 'Div') {
         const [id, classes, pairs] = unmark(x.c[0]);
         if (!id && !pairs.length && isLone(x.c[1]) && classes.length === 1 && classes[0] === 'carve-paragraph') {
-            return strip(x.c[1][0]);
+            return withoutBridgeNotes(x.c[1][0]);
         }
     }
-    return { ...x, c: strip(x.c) };
+    return { ...x, c: withoutBridgeNotes(x.c) };
 }
 
-/** The second pattern matches nothing: a final newline the input had stays. */
-export const isCanonical = (name, got, want) => [/\n$/, /(?!)/].some((newline) =>
-    key(canonical(withoutBridgeNotes(got, newline), KEEP[name])) === key(canonical(want, KEEP[name])));
+/** Structural equality; a code or raw block may have gained one final newline. */
+function same(got, want) {
+    if (!got || !want || typeof got !== 'object' || typeof want !== 'object') return got === want;
+    if (['CodeBlock', 'RawBlock'].includes(want.t) && got.t === want.t) {
+        return same(got.c[0], want.c[0]) && [want.c[1], `${want.c[1]}\n`].includes(got.c[1]);
+    }
+    const keys = Object.keys(want);
+    return Array.isArray(got) === Array.isArray(want) && Object.keys(got).length === keys.length
+        && keys.every((k) => k in got && same(got[k], want[k]));
+}
+
+export const isCanonical = (name, got, want) =>
+    same(canonical(withoutBridgeNotes(got), KEEP[name]), canonical(want, KEEP[name]));
