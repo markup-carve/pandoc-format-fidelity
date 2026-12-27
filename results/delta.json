@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-27T05:19:51Z",
+ "generated": "2026-12-27T06:56:37Z",
  "baseline": {
   "dir": "results-baseline",
   "run": {
-   "date": "2026-12-27T05:17:55Z",
+   "date": "2026-12-27T06:46:55Z",
    "pandoc": {
     "version": "3.14",
     "banner": "pandoc 3.14",
@@ -18,16 +18,16 @@
     ]
    },
    "probes": 66,
-   "commit": null,
+   "commit": "621fe3b",
    "dirty": false,
-   "python": "3.13.18",
+   "python": "3.12.3",
    "platform": "Linux-x86_64"
   }
  },
  "candidate": {
   "dir": "results",
   "run": {
-   "date": "2026-12-27T05:16:33Z",
+   "date": "2026-12-27T06:51:59Z",
    "pandoc": {
     "version": "3.15",
     "banner": "pandoc 3.15",
@@ -42,9 +42,9 @@
     ]
    },
    "probes": 66,
-   "commit": "aa54f63",
-   "dirty": true,
-   "python": "3.13.18",
+   "commit": "621fe3b",
+   "dirty": false,
+   "python": "3.12.3",
    "platform": "Linux-x86_64"
   }
  },
@@ -207,5 +207,6 @@
   "regressions_by_class": {}
  },
  "breaches": [],
- "status": "ok"
+ "status": "ok",
+ "rescored": "The baseline was measured again with the new rules, so this comparison shows only what changed between the two pandoc versions. Against the results published before, 42 cells drop (20 round trip, 22 exact) and the median semantic fidelity goes from 38.5% to 36.8%, without a change in pandoc."
 }
