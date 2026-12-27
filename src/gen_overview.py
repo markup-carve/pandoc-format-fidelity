@@ -28,6 +28,10 @@ ROWS = ["markdown", "html", "commonmark_x", "epub", "djot", "rst", "markdown_mmd
         "jats", "asciidoc", "org", "rtf", "man", "pptx"]
 
 
+# What the chart calls a format whose pandoc name misleads.
+TITLES = {"markdown": "Pandoc Markdown"}
+
+
 def expressed(f):
     if f in ("carve", "carve-ast"):
         lane = "source" if f == "carve" else "ast"
@@ -51,7 +55,7 @@ def bar(value, color, cls):
 
 def row(name, tag, cls, c1, c2):
     label = '<div class="name">%s%s</div>' % (
-        name.replace("_", "_<wbr>"),
+        TITLES.get(name, name).replace("_", "_<wbr>"),
         '<span class="tag">%s</span>' % tag if tag else "")
     return ('<div class="row%s">%s<div class="bars">%s%s</div></div>'
             % (" " + cls if cls else "", label,
@@ -64,7 +68,7 @@ out = [row("native", "reference", "ref", "#8a8981", "#b5b4ac")]
 if CV:
     out += [row("carve-ast", "bridge&#8202;&#8224;", "bridge", "#2a78d6", "#eb6834"),
             row("carve", "bridge&#8202;&#8224;", "bridge", "#2a78d6", "#eb6834")]
-TAGS = {"markdown": "pandoc&#8202;&#8225;", "commonmark": "standard", "gfm": "GitHub"}
+TAGS = {"markdown": "markdown&#8202;&#8225;", "commonmark": "standard", "gfm": "GitHub"}
 out += [row(f, TAGS.get(f, ""), "", "#2a78d6", "#eb6834") for f in ROWS]
 
 src = open(OVERVIEW, encoding="utf-8").read()

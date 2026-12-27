@@ -31,8 +31,8 @@ function tableHead(table, names) {
 function listRows() {
   return Object.entries(data.rows).filter(([, row]) => $('scope').value === 'all' || row.readable).sort(([a, x], [b, y]) => {
     const key = $('sort').value
-    if (key === 'name') return a.localeCompare(b)
-    const value = row => key === 'semantic' ? row.semantic_content?.pct ?? -1 : row[key]
+    if (key === 'name') return title(a).localeCompare(title(b))
+    const value = row => key === 'semantic' ? row.semantic_content?.pct ?? -1 : key === 'exact' && !row.readable ? -1 : row[key]
     return value(y) - value(x) || y.expressed - x.expressed || a.localeCompare(b)
   })
 }
@@ -44,8 +44,9 @@ function score(row) {
   return row.readable ? `${row.exact}/${data.probes.length}` : 'n/a'
 }
 const carveBadge = () => el('span', 'Carve', { class: 'carve-badge', title: 'pandoc-carve bridge lane, not a pandoc writer; left out of the medians' })
-// Pandoc's format names; `markdown` reads as the standard and is not.
-const dialects = { markdown: "Pandoc's dialect", commonmark_x: 'with Pandoc extensions', commonmark: 'the standard', gfm: "GitHub's" }
+// Pandoc calls its own dialect `markdown`, which reads as the standard and is not.
+const title = name => name === 'markdown' ? 'Pandoc Markdown' : name
+const dialects = { markdown: 'markdown', commonmark_x: 'with Pandoc extensions', commonmark: 'the standard', gfm: "GitHub's" }
 const dialectBadge = name => el('span', dialects[name], { class: 'reference-badge' })
 
 function charts() {
@@ -56,7 +57,7 @@ function charts() {
   const body = tableHead($('leaderboard-table'), ['Format', 'Semantic %', ...labels])
   for (const [name, row] of listRows()) {
     const wrapper = el('div', undefined, { class: row.carve ? 'bar-row is-carve' : 'bar-row', 'data-format': name })
-    const summary = `${name}: ${buckets.map((key, i) => `${labels[i]} ${row.segments[key]}`).join(', ')}. Semantic fidelity ${row.semantic_content?.pct ?? 'unmeasured'}%.`
+    const summary = `${title(name)}: ${buckets.map((key, i) => `${labels[i]} ${row.segments[key]}`).join(', ')}. Semantic fidelity ${row.semantic_content?.pct ?? 'unmeasured'}%.`
     const bar = svg('svg', { viewBox: '0 0 660 25', preserveAspectRatio: 'none', tabindex: '0', role: 'img', 'aria-label': summary, 'aria-describedby': 'bar-tooltip' })
     bar.append(svg('title', {}, summary))
     let start = 0
@@ -77,24 +78,24 @@ function charts() {
     bar.addEventListener('mouseleave', () => { tooltip.hidden = true })
     bar.addEventListener('blur', () => { tooltip.hidden = true })
     const nameLabel = el('span', undefined, { class: 'format-label' })
-    nameLabel.append(el('span', name, { class: 'bar-name' }))
+    nameLabel.append(el('span', title(name), { class: 'bar-name' }))
     if (name === 'native') nameLabel.append(el('span', 'reference', { class: 'reference-badge', title: "Pandoc's own AST" }))
     if (dialects[name]) nameLabel.append(dialectBadge(name))
     if (row.carve) nameLabel.append(carveBadge())
     wrapper.append(nameLabel, bar, el('span', score(row), { class: 'score' }))
     $('leaderboard-bars').append(wrapper)
     const tr = el('tr')
-    tr.append(el('th', name, { scope: 'row' }), el('td', row.semantic_content?.pct ?? 'unmeasured'))
+    tr.append(el('th', title(name), { scope: 'row' }), el('td', row.semantic_content?.pct ?? 'unmeasured'))
     buckets.forEach(key => tr.append(el('td', row.segments[key])))
     body.append(tr)
     const severityRow = el('div', undefined, { class: row.carve ? 'severity-row is-carve' : 'severity-row' })
-    const severityName = el('span', name, { class: 'bar-name' })
+    const severityName = el('span', title(name), { class: 'bar-name' })
     if (dialects[name]) severityName.append(dialectBadge(name))
     if (row.carve) severityName.append(carveBadge())
     severityRow.append(severityName)
     for (const cls of ['content', 'structure', 'presentation']) {
       const by = row.semantic_content?.by[cls]
-      const mini = el('div', undefined, { class: 'mini-bar', 'aria-label': `${name}, ${cls}: ${by ? `${by.kept} of ${by.probes} probes kept` : 'not measured'}` })
+      const mini = el('div', undefined, { class: 'mini-bar', 'aria-label': `${title(name)}, ${cls}: ${by ? `${by.kept} of ${by.probes} probes kept` : 'not measured'}` })
       const fill = el('i')
       fill.style.width = `${by ? by.weight / by.total * 100 : 0}%`
       mini.append(fill, el('span', by ? `${by.kept}/${by.probes}` : 'n/a'))
@@ -143,7 +144,7 @@ function matrix() {
   const format = $('format-filter').value.toLowerCase(), probeSearch = $('probe-filter').value.toLowerCase()
   const severity = $('severity-filter').value, verdict = $('verdict-filter').value
   const probes = lane.columns.filter(name => name.toLowerCase().includes(probeSearch) && (!severity || data.probes.find(p => p.name === name)?.class === severity))
-  const formats = Object.keys(lane.grid).filter(name => name.toLowerCase().includes(format)).sort()
+  const formats = Object.keys(lane.grid).filter(name => `${name} ${title(name)}`.toLowerCase().includes(format)).sort()
   const activeFormats = formats.filter(name => !verdict || probes.some(p => lane.grid[name][p] === verdict))
   const classes = ['content', 'structure', 'presentation']
   const probeClass = name => data.probes.find(p => p.name === name)?.class ?? 'metadata'
@@ -159,12 +160,12 @@ function matrix() {
   let count = 0
   for (const name of activeFormats) {
     const tr = el('tr')
-    tr.append(el('th', name, { scope: 'row' }))
+    tr.append(el('th', title(name), { scope: 'row' }))
     for (const probe of activeProbes) {
       const td = el('td'), v = lane.grid[name][probe]
       if (probe === activeProbes[0] || probeClass(probe) !== probeClass(activeProbes[activeProbes.indexOf(probe) - 1])) td.classList.add('group-start')
       if (v && (!verdict || v === verdict)) {
-        const button = cellButton(v, lane.rank, `${name}, ${probe}: ${v}`, button => openDetail(name, probe, button))
+        const button = cellButton(v, lane.rank, `${title(name)}, ${probe}: ${v}`, button => openDetail(name, probe, button))
         button.dataset.format = name
         button.dataset.probe = probe
         button.setAttribute('aria-pressed', String(selected?.format === name && selected?.probe === probe))
@@ -181,7 +182,7 @@ function openDetail(format, probe, button, focus = true) {
   selected = { format, probe }
   returnFocus = button ?? returnFocus
   const input = data.probes.find(p => p.name === probe)
-  $('detail-title').textContent = `${format} / ${probe}`
+  $('detail-title').textContent = `${title(format)} / ${probe}`
   $('detail-severity').textContent = input ? `${input.class} · weight ${input.weight}` : 'Metadata key · not classified by probe severity'
   $('detail-verdicts').replaceChildren()
   for (const [key, lane] of Object.entries(data.lanes)) {
