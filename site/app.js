@@ -33,8 +33,15 @@ function listRows() {
     const key = $('sort').value
     if (key === 'name') return a.localeCompare(b)
     const value = row => key === 'semantic' ? row.semantic_content?.pct ?? -1 : row[key]
-    return value(y) - value(x) || a.localeCompare(b)
+    return value(y) - value(x) || y.expressed - x.expressed || a.localeCompare(b)
   })
+}
+// The score beside a bar is the one the rows are sorted by.
+function score(row) {
+  const key = $('sort').value
+  if (key === 'semantic') return row.semantic_content ? `${row.semantic_content.pct}%` : 'n/a'
+  if (key === 'expressed') return `${row.expressed}/${data.probes.length}`
+  return row.readable ? `${row.exact}/${data.probes.length}` : 'n/a'
 }
 const carveBadge = () => el('span', 'Carve', { class: 'carve-badge', title: 'pandoc-carve bridge lane, not a pandoc writer; left out of the medians' })
 // Pandoc's format names; `markdown` reads as the standard and is not.
@@ -74,7 +81,7 @@ function charts() {
     if (name === 'native') nameLabel.append(el('span', 'reference', { class: 'reference-badge', title: "Pandoc's own AST" }))
     if (dialects[name]) nameLabel.append(dialectBadge(name))
     if (row.carve) nameLabel.append(carveBadge())
-    wrapper.append(nameLabel, bar, el('span', row.semantic_content ? `${row.semantic_content.pct}%` : 'n/a', { class: 'score' }))
+    wrapper.append(nameLabel, bar, el('span', score(row), { class: 'score' }))
     $('leaderboard-bars').append(wrapper)
     const tr = el('tr')
     tr.append(el('th', name, { scope: 'row' }), el('td', row.semantic_content?.pct ?? 'unmeasured'))

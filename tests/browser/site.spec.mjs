@@ -24,6 +24,16 @@ test('leaderboard scope and alphabetical sort', async ({ page }) => {
   await page.locator('#leaderboard-bars svg').first().focus()
   await expect(page.locator('#bar-tooltip')).toBeVisible()
 })
+test('the leaderboard opens on the count the overview image shows', async ({ page }) => {
+  await ready(page)
+  const scores = async () => (await page.locator('#leaderboard-bars .score').allTextContents()).map(parseFloat)
+  const exact = await scores()
+  expect(exact).toEqual(Object.values(data.rows).filter(r => r.readable).map(r => r.exact).sort((a, b) => b - a))
+  await page.locator('#sort').selectOption('semantic')
+  const semantic = await scores()
+  expect(semantic).toEqual(Object.values(data.rows).filter(r => r.readable).map(r => r.semantic_content.pct).sort((a, b) => b - a))
+  await expect(page.locator('#leaderboard-bars .bar-row[data-format="markdown"]')).toContainText("Pandoc's dialect")
+})
 test('Carve bridge rows are ranked with a badge and stay out of the medians', async ({ page }) => {
   test.skip(!carveRows.length, 'Carve lane not measured')
   await ready(page)
@@ -31,7 +41,7 @@ test('Carve bridge rows are ranked with a badge and stay out of the medians', as
     const row = page.locator(`#leaderboard-bars .bar-row[data-format="${name}"]`)
     await expect(row).toHaveClass(/is-carve/)
     await expect(row.locator('.carve-badge')).toHaveText('Carve')
-    await expect(row.locator('.score')).toHaveText(`${data.rows[name].semantic_content.pct}%`)
+    await expect(row.locator('.score')).toHaveText(`${data.rows[name].exact}/${data.probes.length}`)
   }
   await expect(page.locator('#severity-bars .is-carve')).toHaveCount(carveRows.length)
   await expect(page.locator('#carve-note')).toBeVisible()
