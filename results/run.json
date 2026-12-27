@@ -1,5 +1,5 @@
 {
- "date": "2026-12-17T12:41:03Z",
+ "date": "2026-12-27T06:51:59Z",
  "pandoc": {
   "version": "3.15",
   "banner": "pandoc 3.15",
@@ -14,8 +14,8 @@
   ]
  },
  "probes": 66,
- "commit": "592aec7",
- "dirty": true,
- "python": "3.14.10",
+ "commit": "621fe3b",
+ "dirty": false,
+ "python": "3.12.3",
  "platform": "Linux-x86_64"
 }

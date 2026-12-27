@@ -257,6 +257,7 @@ function trend() {
   const times = records.map(r => Date.parse(r.date)), first = Math.min(...times), span = Math.max(...times) - first
   const x = i => span ? 60 + (times[i] - first) / span * 1074 : 597
   const body = tableHead($('history-table'), ['Date (UTC)', 'Pandoc', 'Semantic %', 'Exact probes', 'Round-trip probes', 'Expressed probes'])
+  for (const r of records.filter(r => r.rescored)) $('trend-chart').after(el('p', `${r.date.slice(0, 10)}: scoring rules changed. ${r.rescored}`))
   records.forEach(r => {
     const row = el('tr')
     row.append(el('th', r.date, { scope: 'row' }), el('td', r.pandoc))

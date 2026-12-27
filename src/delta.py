@@ -333,6 +333,7 @@ def history_record(rep, candidate):
                   "improvements": rep["tally"]["improvements"],
                   "regression_weight": rep["tally"]["regression_weight"],
                   "status": rep["status"]},
+        **({"rescored": rep["rescored"]} if rep.get("rescored") else {}),
     }
 
 
@@ -369,6 +370,9 @@ def main(argv=None):
                     help="write a job-summary table here")
     ap.add_argument("--record", dest="record",
                     help="append one summary line to this history file")
+    ap.add_argument("--rescored", metavar="TEXT",
+                    help="the scoring rules changed since the last published run: "
+                         "say what that did, next to the delta and in the history")
     ap.add_argument("--exit-zero", action="store_true",
                     help="report a breach but do not fail (for a report-only run)")
     args = ap.parse_args(argv)
@@ -395,6 +399,8 @@ def main(argv=None):
         "breaches": br,
         "status": "breach" if br else "ok",
     }
+    if args.rescored:
+        rep["rescored"] = args.rescored
 
     print(render_text(rep))
     if args.json_out:

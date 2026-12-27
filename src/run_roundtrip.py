@@ -11,7 +11,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from common import PANDOC, WRITE_OPTS, key
+from common import PANDOC, WRITE_OPTS, drop_cell_ids, key
 from probes import PROBES, API
 
 FMTS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -29,7 +29,8 @@ def roundtrip(blocks, fmt):
     if back.returncode != 0:
         return ("ERR", back.stderr[:150].decode("utf8", "replace"))
     try:
-        return ("OK", key(json.loads(back.stdout)["blocks"]))
+        got = json.loads(back.stdout)["blocks"]
+        return ("OK", key(drop_cell_ids(got, blocks) if fmt == "ipynb" else got))
     except Exception as e:  # noqa: BLE001 - reported as a cell value
         return ("ERR", str(e)[:120])
 

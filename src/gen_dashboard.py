@@ -127,6 +127,8 @@ def table_delta(delta):
                esc(side_label(delta["baseline"])),
                esc(delta["thresholds"].get("profile", "?"))))
     out = [head]
+    if delta.get("rescored"):
+        out.append('<p class="small"><b>Scoring rules changed.</b> %s</p>' % esc(delta["rescored"]))
     # A table of nothing but headers reads as a broken page. When no cell
     # moved, say so - the structural note below still gets its line.
     if not rows:
@@ -223,6 +225,10 @@ def table_history(history):
                       esc(t.get("semantic_pct_median", "-")),
                       esc(d.get("regressions", "-")), cls, esc(status)))
     out.append("</tbody></table></div>")
+    for h in reversed(history):
+        if h.get("rescored"):
+            out.append('<p class="small dim">%s: scoring rules changed. %s</p>'
+                       % (esc(h.get("date", "?")[:10]), esc(h["rescored"])))
     return "".join(out)
 
 
@@ -357,6 +363,8 @@ def delta_status(delta, run):
     if not delta:
         out.append('<span class="badge warn">no delta recorded for this run</span>')
         return "".join(out)
+    if delta.get("rescored"):
+        out.append('<span class="badge warn">scoring rules changed</span>')
     t = delta["tally"]
     ok = delta["status"] == "ok"
     out.append('<span class="badge %s">%s</span>'

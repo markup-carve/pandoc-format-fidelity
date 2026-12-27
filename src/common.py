@@ -32,6 +32,10 @@ RAW_ALIAS = {"tex": "latex", "html4": "html", "html5": "html"}
 # Wrappers the container formats add around a whole document.
 WRAPCLS = {"cell", "section"}
 
+# Node types a fold must leave alone, for the probes whose feature is the very
+# difference that fold erases.
+KEEP = {"list_loose": {"Plain"}, "table_colwidth": {"ColWidth"}}
+
 
 def zip_normalize(raw):
     """Compare a zip container by its members, minus the ones that carry a
@@ -47,9 +51,12 @@ def zip_normalize(raw):
                     if not n.endswith(("core.xml", "app.xml", "meta.xml")))
 
 
-def plain_para(x):
+def plain_para(x, keep=()):
     """Fold Plain into Para. The minimum needed to compare at all: readers
-    choose between them on grounds that have nothing to do with the probe."""
+    choose between them on grounds that have nothing to do with the probe,
+    unless `keep` says the probe is about exactly that (see KEEP)."""
+    if "Plain" in keep:
+        return x
     if isinstance(x, list):
         return [plain_para(i) for i in x]
     if not isinstance(x, dict):
@@ -62,7 +69,7 @@ def plain_para(x):
     return d
 
 
-def canonical(x, drop_header_ids=True):
+def canonical(x, drop_header_ids=True, keep=()):
     """plain_para, plus the differences that are canonicalization by any
     reasonable reading. Everything folded here is listed in the README --
     the point of the lane is that the list is arguable, so it has to be visible.
@@ -72,29 +79,32 @@ def canonical(x, drop_header_ids=True):
                                            arithmetic, not the source's data)
       raw `tex`        == raw `latex`     (alias for one target)
       Header id        dropped            (--auto_identifiers invents these)
+
+    With ColWidth in `keep` the number is still folded, but not into the default:
+    a restyled width is canonical and a dropped one is not.
     """
     if isinstance(x, list):
-        return [canonical(i, drop_header_ids) for i in x]
+        return [canonical(i, drop_header_ids, keep) for i in x]
     if not isinstance(x, dict):
         return x
     d = dict(x)
     t = d.get("t")
-    if t == "Plain":
+    if t == "Plain" and "Plain" not in keep:
         d["t"] = "Para"
     if t == "AlignLeft":
         d["t"] = "AlignDefault"
     if t == "ColWidth":
-        return {"t": "ColWidthDefault"}
+        return {"t": "ColWidth" if "ColWidth" in keep else "ColWidthDefault"}
     if t in ("RawBlock", "RawInline"):
         fmt, s = d["c"]
         d["c"] = [RAW_ALIAS.get(fmt, fmt), s]
         return d
     if t == "Header" and drop_header_ids:
         lvl, a, inl = d["c"]
-        d["c"] = [lvl, ["", a[1], a[2]], canonical(inl, drop_header_ids)]
+        d["c"] = [lvl, ["", a[1], a[2]], canonical(inl, drop_header_ids, keep)]
         return d
     if "c" in d:
-        d["c"] = canonical(d["c"], drop_header_ids)
+        d["c"] = canonical(d["c"], drop_header_ids, keep)
     return d
 
 
@@ -119,6 +129,20 @@ def unwrap(blocks):
             blocks = blocks[0]["c"][1]
             changed = True
     return blocks
+
+
+def cell_id(b):
+    return b["c"][0][0] if b.get("t") == "Div" and "cell" in b["c"][0][1] else ""
+
+
+def drop_cell_ids(blocks, written):
+    """Blank the random id the ipynb writer stamps on every cell: it makes any
+    two conversions differ, whatever the documents said. An id the `written`
+    blocks gave a cell is content and stays."""
+    authored = {cell_id(b) for b in written}
+    return [{**b, "c": [["", *b["c"][0][1:]], b["c"][1]]}
+            if cell_id(b) not in authored | {""} else b
+            for b in blocks]
 
 
 def key(x):

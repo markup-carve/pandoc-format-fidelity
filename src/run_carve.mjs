@@ -38,6 +38,7 @@ function norm(x) {
     return x;
 }
 const key = (x) => JSON.stringify(norm(x));
+const raw = (x) => JSON.stringify(x);
 
 /** pandoc -> carve SOURCE -> pandoc */
 function viaSource(blocks) {
@@ -81,11 +82,13 @@ for (const [name, p] of Object.entries(probes)) {
             continue;
         }
         const expressed = rich.text !== deg.text;
-        const exact = key(rich.blocks) === key(norm(p.rich));
+        // The one probe whose feature is Plain versus Para, as in common.KEEP.
+        const same = name === 'list_loose' ? raw : key;
+        const exact = same(rich.blocks) === same(p.rich);
         res[lane][name] = exact ? 'exact' : (expressed ? 'diff' : 'same');
         res.rt = res.rt || {};
         res.rt[lane] = res.rt[lane] || {};
-        res.rt[lane][name] = key(rich.blocks) !== key(deg.blocks) ? 'diff' : 'same';
+        res.rt[lane][name] = raw(rich.blocks) !== raw(deg.blocks) ? 'diff' : 'same';
         if (lane === 'source') {
             res.warnings[name] = rich.warnings;
             res.carveOut[name] = rich.text;
