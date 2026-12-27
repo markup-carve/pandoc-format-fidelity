@@ -62,5 +62,10 @@ function same(got, want) {
         && keys.every((k) => k in got && same(got[k], want[k]));
 }
 
+const headerIds = (x) => (Array.isArray(x) ? x.flatMap(headerIds)
+    : x?.t === 'Header' ? [x.c[1][0]].filter(Boolean) : x?.c ? headerIds(x.c) : []);
+
+/** canonical() drops every heading id; one the input set has to be there still. */
 export const isCanonical = (name, got, want) =>
-    same(canonical(withoutBridgeNotes(got), KEEP[name]), canonical(want, KEEP[name]));
+    headerIds(want).every((id) => headerIds(got).includes(id))
+    && same(canonical(withoutBridgeNotes(got), KEEP[name]), canonical(want, KEEP[name]));

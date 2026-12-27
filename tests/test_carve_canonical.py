@@ -61,6 +61,10 @@ class TestCarveCanonical(unittest.TestCase):
         for attr in (["id", ["carve-paragraph"], []], ["", ["carve-paragraph", "mine"], []],
                      ["", ["carve-paragraph"], [["k", "v"]]]):
             self.assertFalse(self.verdict([{"t": "Div", "c": [attr, [MATH]]}], [MATH]))
+        header = lambda id: [{"t": "Header", "c": [2, [id, [], []], [{"t": "Str", "c": "a"}]]}]
+        self.assertTrue(self.verdict(header("a"), header("")))
+        self.assertFalse(self.verdict(header(""), header("mine")))
+        self.assertFalse(self.verdict(header("other"), header("mine")))
         for block in (para("a"), code("x")[0]):
             self.assertFalse(self.verdict([{"t": "Div", "c": [["", ["carve-paragraph"], []], [block]]}], [block]))
 

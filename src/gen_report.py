@@ -176,7 +176,7 @@ def carve_losses():
                 out.append("<li><b>%s %s:</b> %s.</li>" % (label, claim, codes(names)))
         canon = CV.get("canonical", {}).get(lane, [])
         if canon:
-            out.append("<li><b>%s keeps the content of these,</b> and only the bridge's additions differ: %s.</li>"
+            out.append("<li><b>%s keeps the content of these</b> and differs only in the canonical folds or the bridge's additions: %s.</li>"
                        % (label, codes(canon)))
     reasons = {}
     for n in PROBES:
