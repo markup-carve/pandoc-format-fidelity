@@ -11,6 +11,10 @@ comes home unchanged.
 
 ![Per format: how many probes the writer can express, and how many read back unchanged](docs/overview.png)
 
+Pandoc Markdown is Pandoc's own extended dialect, which Pandoc calls `markdown`.
+It is not the Markdown most tools read.
+Standard Markdown is `commonmark`, and GitHub's is `gfm`.
+
 Report: [`docs/index.html`](docs/index.html) · [`docs/report.pdf`](docs/report.pdf) ·
 Dashboard: [`docs/dashboard.html`](docs/dashboard.html)
 
