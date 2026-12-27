@@ -54,6 +54,18 @@ class ReportProseTests(unittest.TestCase):
         self.assertIn('<code>djot</code>', raw)
         self.assertNotIn('<code>muse</code>', raw)
 
+    def test_missing_features_are_read_per_probe(self):
+        def finding(edit):
+            page = re.sub(r'\s+', ' ', self.report(matrix=edit))
+            return page.split('HTML is the ceiling for real formats</h3>')[1].split('</div>')[0]
+        now = finding(lambda d: None)
+        self.assertIn('<code>html5</code>', now.split('express')[0])
+        self.assertIn('also misses <code>softbreak</code>;', now)
+        tied = finding(lambda d: d['html'].update(emph='same'))
+        self.assertNotIn('<code>epub</code>', tied.split('express')[0])
+        self.assertNotIn('also misses', tied)
+        self.assertNotIn('emph', finding(lambda d: d['epub'].update(emph='err')))
+
     def test_carve_losses_follow_the_measured_verdicts(self):
         def losses(page):
             return page.split('<h3>What does not come back exactly</h3>')[1].split('</ul>')[0]

@@ -186,9 +186,17 @@ def carve_losses():
 def codes(names):
     return ", ".join("<code>%s</code>" % n for n in names)
 
-def missing(f, beside=()):
-    """Probes a writer cannot express, leaving out those `beside` misses too."""
-    return codes([n for n in PROBES if W[f].get(n) != "diff" and n not in beside])
+def lost(f):
+    """Probes a writer cannot express. One it failed on (`err`) proves nothing."""
+    return [n for n in PROBES if W[f].get(n) == "same"]
+
+def beside_html(f):
+    """What a writer misses, told as an addition only where HTML misses the rest."""
+    own, shared = lost(f), lost("html")
+    if not set(shared) <= set(own):
+        return "misses " + (codes(own) or "nothing")
+    more = [n for n in own if n not in shared]
+    return "also misses " + codes(more) if more else "misses nothing else"
 
 def full(g):
     """The document writers that express every probe of a group."""
@@ -254,8 +262,8 @@ stats = {
                           and any(W[f].get(n) != "err" for n in PROBES))),
     "NCOMPARED": str(len(EX) - len(CARVE) - 1),
     "HTML_PEERS": codes(f for f in sorted(W) if f not in CARVE
-                        and wscore(f) == wscore("html")),
-    "HTML_MISSING": missing("html"),
+                        and all(W[f].get(n) == W["html"].get(n) for n in PROBES)),
+    "HTML_MISSING": codes(lost("html")),
     "TABLE_FULL": full("table"),
     "RAW_FULL": full("raw"),
     "RTF_DROPPED": codes(n for n in PROBES
@@ -268,9 +276,8 @@ stats = {
     "CELL_ALIGN_READERS": readers("table_cell_align"),
     "CITE_READERS": readers("cite"),
 }
-HTML_LOST = [n for n in PROBES if W["html"].get(n) != "diff"]
-stats["EPUB_EXTRA"] = missing("epub", HTML_LOST)
-stats["CHUNKEDHTML_EXTRA"] = missing("chunkedhtml", HTML_LOST)
+stats["EPUB_MISSES"] = beside_html("epub")
+stats["CHUNKEDHTML_MISSES"] = beside_html("chunkedhtml")
 if CV:
     stats["CARVE_LOSSES"] = carve_losses()
 for fmt in ["beamer", "context", "docbook", "tei", "chunkedhtml", "asciidoc", "markua",
