@@ -91,8 +91,8 @@ def document(directory):
         for key, rt in carve.get("rt", {}).items():
             validate({key: rt}, PROBES, "carve.json roundtrip")
         lanes["carve"] = {"title": "Carve bridge", "grid": grid,
-                          "columns": list(PROBES), "rank": {"err": 0, "same": 1, "canonical": 2, "exact": 3},
-                          "order": ["err", "same", "canonical", "exact"]}
+                          "columns": list(PROBES), "rank": {"err": 0, "same": 1, "diff": 2, "exact": 3},
+                          "order": ["err", "same", "diff", "exact"]}
     carve_rt = clean_bridge(load(directory, "carve-rt.json", True))
     if carve_rt["measured"]:
         carve_rt["rank"] = LANES["carve_rt"]["rank"]
@@ -111,8 +111,22 @@ def document(directory):
             "downloads": sorted(p.name for p in directory.iterdir() if p.suffix == ".json" or p.name == "history.jsonl")}
 
 
+def check_output(results, output):
+    """The output directory is replaced whole, so it must hold nothing but a
+    previous build."""
+    target = output.resolve()
+    for source in (results.resolve(), ROOT / "site", ROOT / "docs"):
+        if target == source or target in source.parents or source in target.parents:
+            raise ValueError(f"output {output} overlaps the input {source}")
+    if (output.exists() and any(output.iterdir())
+            and not ((output / "index.html").is_file() and (output / "data/site.json").is_file())):
+        raise ValueError(f"output {output} exists and is not a generated site; "
+                         "remove it or choose another directory")
+
+
 def build(results=ROOT / "results", output=ROOT / "dist"):
     results, output = Path(results), Path(output)
+    check_output(results, output)
     data = document(results)
     if output.exists():
         shutil.rmtree(output)

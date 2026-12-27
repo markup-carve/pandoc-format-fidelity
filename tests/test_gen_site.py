@@ -70,6 +70,44 @@ class SiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "keys disagree"):
                 gen_site.document(directory)
 
+    def test_the_output_never_replaces_the_inputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp) / "base"
+            results = base / "results"
+            shutil.copytree(ROOT / "results", results)
+            before = {p.name: p.read_bytes() for p in results.iterdir()}
+            link = Path(temp) / "link"
+            link.symlink_to(results)
+            for output in (results, base, results / "dist", link, ROOT / "site" / "dist"):
+                with self.subTest(output=output), self.assertRaisesRegex(ValueError, "overlaps the input"):
+                    gen_site.build(results, output)
+                self.assertEqual({p.name: p.read_bytes() for p in results.iterdir()}, before)
+
+    def test_only_a_previous_build_is_replaced(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp) / "work"
+            work.mkdir()
+            (work / "notes.txt").write_text("keep me")
+            result = subprocess.run([sys.executable, str(ROOT / "src/gen_site.py"), "--output", str(work)],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("is not a generated site", result.stderr)
+            self.assertEqual((work / "notes.txt").read_text(), "keep me")
+            dist = Path(temp) / "dist"
+            dist.mkdir()
+            gen_site.build(ROOT / "results", dist)
+            (dist / "old.html").write_text("from an earlier build")
+            gen_site.build(ROOT / "results", dist)
+            self.assertFalse((dist / "old.html").exists())
+            self.assertTrue((dist / "data/site.json").exists())
+
+    def test_the_carve_lane_ranks_every_recorded_verdict(self):
+        lane = gen_site.document(ROOT / "results")["lanes"]["carve"]
+        recorded = {v for row in lane["grid"].values() for v in row.values()}
+        self.assertIn("diff", recorded)
+        self.assertLessEqual(recorded, set(lane["rank"]))
+        self.assertEqual(lane["order"], ["err", "same", "diff", "exact"])
+
     def test_optional_carve(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp) / "results"

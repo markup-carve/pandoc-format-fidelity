@@ -137,3 +137,25 @@ test('trend labels each date once and uses an HTML legend', async ({ page }) => 
   await expect(page.locator('#trend-legend span')).toHaveCount(4)
   for (const point of await page.locator('#trend-chart circle title').allTextContents()) expect(point).toContain('pandoc')
 })
+test('Carve lane cells and filter use the verdicts the bridge records', async ({ page }) => {
+  test.skip(!data.carve.measured, 'Carve lane not measured')
+  await ready(page)
+  await page.locator('#lane').selectOption('carve')
+  await expect(page.locator('#cell-legend')).toContainText('diff')
+  await expect(page.locator('#cell-legend')).not.toContainText('canonical')
+  await page.locator('#verdict-filter').selectOption('diff')
+  const expected = Object.values(data.lanes.carve.grid).flatMap(row => Object.values(row)).filter(v => v === 'diff').length
+  await expect(page.locator('#matrix tbody button')).toHaveCount(expected)
+  await expect(page.locator('#matrix tbody button').first()).toHaveClass(/tone-near/)
+})
+test('a build that misnames itself is flagged', async ({ page }) => {
+  const stale = structuredClone(data)
+  stale.run.pandoc.source = { run: '1', date: '2026-12-20', names_itself: '2026-12-01', stale_banner: true }
+  await page.route('**/data/site.json', route => route.fulfill({ json: stale }))
+  await ready(page)
+  await expect(page.locator('#stale-banner')).toContainText('calls itself 2026-12-01, but came from a run created 2026-12-20')
+})
+test('a settled build shows no identity warning', async ({ page }) => {
+  await ready(page)
+  await expect(page.locator('#stale-banner')).toBeHidden()
+})

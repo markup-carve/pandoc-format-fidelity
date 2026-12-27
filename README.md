@@ -90,8 +90,8 @@ A release identifies itself well enough; a nightly does not. When the caller
 knows which upstream build it fetched, it says so through `PANDOC_SOURCE_RUN`,
 `PANDOC_SOURCE_DATE`, `PANDOC_SOURCE_REF` and `PANDOC_SOURCE_URL`, and the stamp
 records it alongside the banner. If the build names itself after a different day
-than the run it came from, the stamp says `stale_banner`, the dashboard leads
-with it, and the nightly job fails: a night measured against a build whose
+than the run it came from, the stamp says `stale_banner`, the dashboard and the
+website lead with it, and the nightly job fails: a night measured against a build whose
 identity is not settled is worse than a night not measured, because the delta
 reads as authoritative either way. That is not hypothetical - on 2026-09-08 the
 watch measured a build calling itself `3.10.2-nightly-2026-08-16` pulled from an
@@ -167,6 +167,10 @@ npm run test:site # browser checks of the built website
 make check    # unit tests, the severity rubric, JSON sanity
 make controls # the two controls the report quotes (see src/controls.py)
 ```
+
+`python3 src/gen_site.py --output DIR` builds the website somewhere else. It
+replaces DIR, so it refuses one that overlaps its inputs or that holds anything
+other than a previous build.
 
 `make controls` is not part of the grid. It checks that the writer lane's comparison
 means what the report claims: every writer is asked to emit the same document twice
