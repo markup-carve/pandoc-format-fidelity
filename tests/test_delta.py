@@ -229,6 +229,12 @@ class TestThresholds(DeltaCase):
             self.pin_breaches({"gfm": {"emph": "diff"}}, {"gfm": {"emph": "diff", "new": "diff"}}),
             ["1 cell moved or appeared, at most 0 allowed"])
 
+    def test_an_added_cell_in_an_opt_in_lane_both_runs_measured_counts(self):
+        self.assertEqual(
+            self.pin_breaches({"fixtures": {}, "lanes": {"bridge": {"a": "exact"}}},
+                              {"fixtures": {}, "lanes": {"bridge": {"a": "exact", "b": "exact"}}}, "carve-rt.json"),
+            ["1 cell moved or appeared, at most 0 allowed"])
+
     def test_the_pin_profile_still_honors_exemptions(self):
         self.assertEqual(
             self.pin_breaches({"pdf": {"emph": "err"}}, {"pdf": {"emph": "diff", "new": "diff"}}), [])

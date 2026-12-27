@@ -190,7 +190,6 @@ def excess_changes(t, thresholds, structural):
     direction, plus every cell the baseline did not have."""
     cap = thresholds.get("max_changes")
     added = [s for s in structural if s["what"] == "added"
-             and not LANES[s["lane"]].get("optional")
              and not exemption(thresholds.get("allow", []), s)]
     n = t["regressions"] + t["improvements"] + t["unknown"] + len(added)
     if cap is None or n <= cap:
