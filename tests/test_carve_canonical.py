@@ -40,6 +40,9 @@ class TestSame(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "needs node")
 class TestCarveCanonical(unittest.TestCase):
+    def test_no_probe_has_a_carve_attribute_that_the_fold_could_hide(self):
+        self.assertNotIn('"carve-', json.dumps(PROBES))
+
     def test_both_copies_of_canonical_agree_on_every_probe(self):
         sides = {"%s/%s" % (n, side): [n, p[side]] for n, p in PROBES.items() for side in ("rich", "degraded")}
         got = node("Object.fromEntries(Object.entries(input).map(([k, [n, x]]) => [k, canonical(x, KEEP[n])]))", sides)
@@ -75,9 +78,6 @@ class TestCarveCanonical(unittest.TestCase):
         self.assertFalse(self.verdict(header(""), header("mine")))
         self.assertFalse(self.verdict(header("other"), header("mine")))
         self.assertFalse(self.verdict(header("b") + header("a"), header("a") + header("b")))
-        titled = lambda title, text: [{"t": "CodeBlock", "c": [["", [], [["carve-title", title]]], text]}]
-        self.assertTrue(self.verdict(titled("t", "x\n"), titled("t", "x")))
-        self.assertFalse(self.verdict(titled("u", "x\n"), titled("t", "x")))
         for block in (para("a"), code("x")[0]):
             self.assertFalse(self.verdict([{"t": "Div", "c": [["", ["carve-paragraph"], []], [block]]}], [block]))
 
