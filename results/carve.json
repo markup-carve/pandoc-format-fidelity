@@ -1,6 +1,6 @@
 {
- "generated": "2026-12-27T19:35:38Z",
- "bridgeRevision": null,
+ "generated": "2026-12-27T22:13:36Z",
+ "bridgeRevision": "aaca34860405142099e996af4680f7a0e0ecf4ae",
  "source": {
   "emph": "exact",
   "strong": "exact",
@@ -8,7 +8,7 @@
   "strikeout": "exact",
   "superscript": "exact",
   "subscript": "exact",
-  "smallcaps": "same",
+  "smallcaps": "exact",
   "quoted_double": "exact",
   "quoted_single": "exact",
   "code_inline": "exact",
@@ -21,7 +21,7 @@
   "softbreak": "exact",
   "span_attrs": "exact",
   "note": "exact",
-  "cite": "diff",
+  "cite": "exact",
   "link": "exact",
   "link_title": "exact",
   "link_attrs": "exact",
@@ -65,7 +65,7 @@
   "table_cell_attrs": "exact",
   "table_cell_align": "exact",
   "table_row_attrs": "exact",
-  "table_block_cell": "same",
+  "table_block_cell": "exact",
   "table_rowheadcols": "exact",
   "table_multibody": "exact"
  },
@@ -96,8 +96,8 @@
   "image": "exact",
   "image_title": "exact",
   "image_size": "exact",
-  "header": "exact",
-  "header_level": "exact",
+  "header": "diff",
+  "header_level": "diff",
   "header_attrs": "exact",
   "blockquote": "exact",
   "codeblock": "exact",
@@ -126,7 +126,7 @@
   "table_foot": "exact",
   "table_colspan": "exact",
   "table_rowspan": "exact",
-  "table_align": "exact",
+  "table_align": "diff",
   "table_colwidth": "exact",
   "table_attrs": "diff",
   "table_attrs_nocaption": "exact",
@@ -156,9 +156,12 @@
    "table_attrs"
   ],
   "ast": [
+   "header",
+   "header_level",
    "figure",
    "figure_attrs",
    "table_caption",
+   "table_align",
    "table_attrs"
   ]
  },
@@ -169,9 +172,7 @@
   "strikeout": [],
   "superscript": [],
   "subscript": [],
-  "smallcaps": [
-   "structure-unspellable: Carve source cannot spell a small_caps node here"
-  ],
+  "smallcaps": [],
   "quoted_double": [],
   "quoted_single": [],
   "code_inline": [],
@@ -186,9 +187,7 @@
   "softbreak": [],
   "span_attrs": [],
   "note": [],
-  "cite": [
-   "structure-unspellable: Carve source cannot spell a citation_group node here"
-  ],
+  "cite": [],
   "link": [],
   "link_title": [],
   "link_attrs": [],
@@ -242,9 +241,7 @@
   "table_cell_attrs": [],
   "table_cell_align": [],
   "table_row_attrs": [],
-  "table_block_cell": [
-   "structure-unspellable: Carve source cannot spell a table_cell node here"
-  ],
+  "table_block_cell": [],
   "table_rowheadcols": [],
   "table_multibody": []
  },
@@ -255,7 +252,7 @@
   "strikeout": "{~alpha~}\n",
   "superscript": "{^alpha^}\n",
   "subscript": "{,alpha,}\n",
-  "smallcaps": "alpha\n",
+  "smallcaps": "[alpha]{.smallcaps}\n",
   "quoted_double": "\"alpha\"\n",
   "quoted_single": "'alpha'\n",
   "code_inline": "`alpha`\n",
@@ -268,7 +265,7 @@
   "softbreak": "alpha\nbeta\n",
   "span_attrs": "[alpha]{#sid .c1 k=v}\n",
   "note": "alpha^[fn]\n",
-  "cite": "[@doe1990]\n",
+  "cite": ":cite[doe1990]\n",
   "link": "[alpha](http://e.com)\n",
   "link_title": "[alpha](http://e.com \"T\")\n",
   "link_attrs": "[alpha](http://e.com){#lid .c1 k=v}\n",
@@ -312,7 +309,7 @@
   "table_cell_attrs": "|{#cid .c1} a | b |\n| c | d |\n",
   "table_cell_align": "|{>} a | b |\n| c | d |\n",
   "table_row_attrs": "| a | b |{#rid .c1}\n| c | d |\n",
-  "table_block_cell": "| alpha beta | b |\n| c | d |\n",
+  "table_block_cell": "::: list-table\n- - alpha\n\n    beta\n  - b\n- - c\n  - d\n:::\n",
   "table_rowheadcols": "{body-rows=2 body-header-cols=1}\n| a | b |\n| c | d |\n",
   "table_multibody": "{body-rows=1,1}\n| a | b |\n| c | d |\n"
  },
@@ -326,7 +323,7 @@
    "strikeout": "diff",
    "superscript": "diff",
    "subscript": "diff",
-   "smallcaps": "same",
+   "smallcaps": "diff",
    "quoted_double": "diff",
    "quoted_single": "diff",
    "code_inline": "diff",
@@ -383,7 +380,7 @@
    "table_cell_attrs": "diff",
    "table_cell_align": "diff",
    "table_row_attrs": "diff",
-   "table_block_cell": "same",
+   "table_block_cell": "diff",
    "table_rowheadcols": "diff",
    "table_multibody": "diff"
   },
