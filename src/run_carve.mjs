@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { createRequire } from 'node:module';
+import { isCanonical } from './canonical.mjs';
 import { checkoutRevision } from './checkout_revision.mjs';
 import { scrubPaths } from './scrub_paths.mjs';
 
@@ -59,7 +60,7 @@ function viaAst(blocks) {
 const res = {
     generated: new Date().toISOString().replace(/\.\d+Z$/, 'Z'),
     bridgeRevision: checkoutRevision(dirname(dirname(resolve(bridge)))),
-    source: {}, ast: {}, warnings: {}, carveOut: {},
+    source: {}, ast: {}, canonical: { source: [], ast: [] }, warnings: {}, carveOut: {},
 };
 const rendererPackage = createRequire(pathToFileURL(resolve(bridge)))
     .resolve('@markup-carve/carve/package.json');
@@ -84,6 +85,7 @@ for (const [name, p] of Object.entries(probes)) {
         const same = name === 'list_loose' ? raw : key;
         const exact = same(rich.blocks) === same(p.rich);
         res[lane][name] = exact ? 'exact' : (expressed ? 'diff' : 'same');
+        if (!exact && isCanonical(name, rich.blocks, p.rich)) res.canonical[lane].push(name);
         res.rt[lane][name] = raw(rich.blocks) !== raw(deg.blocks) ? 'diff' : 'same';
         if (lane === 'source') {
             res.warnings[name] = rich.warnings;
@@ -122,6 +124,7 @@ for (const lane of ['source', 'ast']) {
     console.log(lane,
         'expressed(diff+exact)=', count(lane, 'diff') + count(lane, 'exact'),
         'exact=', count(lane, 'exact'),
+        'canonical=', res.canonical[lane].length,
         'err=', Object.values(res[lane]).filter((x) => x === 'err').length);
 }
 console.log('meta source:', JSON.stringify(res.meta.source));

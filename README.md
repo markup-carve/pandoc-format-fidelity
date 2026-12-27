@@ -47,6 +47,17 @@ short:
 - a measured `ColWidth` == `ColWidthDefault` - the number is the writer's arithmetic
 - raw `tex` == raw `latex` - alias for one target
 - header ids invented by `--auto_identifiers` are dropped
+- one final newline gained by a code or raw block - some formats end the text with
+  one, some do not (`common.same()`)
+
+The Carve rows get the same folds, plus what the pandoc-carve bridge adds so that a
+document can return to Carve unchanged (`src/canonical.mjs`):
+
+- `carve-` attributes
+- the `carve-paragraph` Div around a lone image or formula
+
+This list helps no other format. It is applied to the converted side only, so it cannot
+hide something the input had, and it does not change the count of exact probes.
 
 A fold never applies to the feature a probe is about. `table_colwidth` counts a
 rounded width as `canonical` and a dropped one as `lossy`, and `list_loose` is the

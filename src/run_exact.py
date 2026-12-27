@@ -6,7 +6,7 @@ two, because "not identical" and "lost something" are different claims:
 
     exact      identical after folding Plain into Para, nothing else
     canonical  identical after also folding the differences listed in
-               common.canonical() -- the format kept the content and restyled it
+               common.canonical() and common.same() -- the format kept the content and restyled it
     lossy      something the input carried is not in the output
 
 Collapsing `canonical` into `lossy` overstates loss, by a sixth of the probes for
@@ -18,7 +18,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from common import KEEP, PANDOC, WRITE_OPTS, canonical, key, plain_para, unwrap
+from common import KEEP, PANDOC, WRITE_OPTS, canonical, key, plain_para, same, unwrap
 from probes import PROBES, API
 
 FMTS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -51,7 +51,7 @@ def work(args):
     keep = KEEP.get(name, ())
     if key(plain_para(got, keep)) == key(plain_para(want, keep)):
         return (fmt, name, "exact")
-    if key(canonical(got, keep=keep)) == key(canonical(want, keep=keep)):
+    if same(canonical(got, keep=keep), canonical(want, keep=keep)):
         return (fmt, name, "canonical")
     return (fmt, name, "lossy")
 

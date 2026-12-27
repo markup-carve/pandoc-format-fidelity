@@ -33,7 +33,7 @@ function listRows() {
     const key = $('sort').value
     if (key === 'name') return title(a).localeCompare(title(b))
     const value = row => key === 'semantic' ? row.semantic_content?.pct ?? -1 : key === 'exact' && !row.readable ? -1 : row[key]
-    return value(y) - value(x) || y.expressed - x.expressed || a.localeCompare(b)
+    return value(y) - value(x) || y.exact - x.exact || y.expressed - x.expressed || a.localeCompare(b)
   })
 }
 // The score beside a bar is the one the rows are sorted by.

@@ -174,6 +174,10 @@ def carve_losses():
             names = [n for n in PROBES if CV[lane][n] == verdict]
             if names:
                 out.append("<li><b>%s %s:</b> %s.</li>" % (label, claim, codes(names)))
+        canon = CV.get("canonical", {}).get(lane, [])
+        if canon:
+            out.append("<li><b>%s keeps the content of these</b> and differs only in the canonical folds or the bridge's additions: %s.</li>"
+                       % (label, codes(canon)))
     reasons = {}
     for n in PROBES:
         if CV["source"][n] != "exact":

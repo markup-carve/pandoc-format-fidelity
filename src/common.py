@@ -108,6 +108,18 @@ def canonical(x, drop_header_ids=True, keep=()):
     return d
 
 
+def same(got, want):
+    """Equality after canonical(), except that a code or raw block may have
+    gained one final newline: some formats end the text with one, some do not."""
+    if isinstance(want, dict) and isinstance(got, dict):
+        if want.get("t") == got.get("t") and want.get("t") in ("CodeBlock", "RawBlock"):
+            return got["c"][0] == want["c"][0] and got["c"][1] in (want["c"][1], want["c"][1] + "\n")
+        return got.keys() == want.keys() and all(same(got[k], want[k]) for k in want)
+    if isinstance(want, list) and isinstance(got, list):
+        return len(got) == len(want) and all(map(same, got, want))
+    return got == want
+
+
 def unwrap(blocks):
     """Strip the container chrome ipynb/epub/fb2 add around a whole document."""
     changed = True
