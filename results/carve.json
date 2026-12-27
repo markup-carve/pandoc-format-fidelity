@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T05:23:28Z",
+ "generated": "2026-12-27T19:35:38Z",
  "bridgeRevision": null,
  "source": {
   "emph": "exact",
@@ -136,6 +136,31 @@
   "table_block_cell": "exact",
   "table_rowheadcols": "exact",
   "table_multibody": "exact"
+ },
+ "canonical": {
+  "source": [
+   "math_display",
+   "header",
+   "header_level",
+   "codeblock",
+   "codeblock_lang",
+   "codeblock_attrs",
+   "rawblock_html",
+   "rawblock_tex",
+   "figure",
+   "figure_attrs",
+   "table_caption",
+   "table_colspan",
+   "table_rowspan",
+   "table_align",
+   "table_attrs"
+  ],
+  "ast": [
+   "figure",
+   "figure_attrs",
+   "table_caption",
+   "table_attrs"
+  ]
  },
  "warnings": {
   "emph": [],
