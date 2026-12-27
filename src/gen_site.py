@@ -111,8 +111,41 @@ def document(directory):
             "downloads": sorted(p.name for p in directory.iterdir() if p.suffix == ".json" or p.name == "history.jsonl")}
 
 
+def is_generated(output):
+    """A previous build, told by the data only this script writes."""
+    if not ((output / "index.html").is_file() and (output / "data/site.json").is_file()):
+        return False
+    try:
+        data = json.loads((output / "data/site.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return False
+    return isinstance(data, dict) and {"lanes", "probes", "totals"} <= data.keys()
+
+
+def check_output(results, output):
+    """The output directory is replaced whole, so it must hold nothing but a
+    previous build."""
+    for source in (results, ROOT / "site", ROOT / "docs"):
+        path = source.resolve()
+        if output == path or output in path.parents or path in output.parents:
+            raise ValueError(f"output {output} overlaps the input {source}")
+    if output.exists() and any(output.iterdir()) and not is_generated(output):
+        raise ValueError(f"output {output} exists and is not a generated site; "
+                         "remove it or choose another directory")
+
+
 def build(results=ROOT / "results", output=ROOT / "dist"):
+    # A path through the old output breaks once that is removed; the resolved one does not.
     results, output = Path(results), Path(output)
+    # resolve() also walks a path the system cannot, and then finds another directory.
+    for path in (results, output):
+        for i, part in enumerate(path.parts):
+            if part == "..":
+                Path(*path.parts[:i + 1]).stat()
+        if path.resolve().exists() and not path.exists():
+            raise FileNotFoundError(f"{path} runs through a missing directory")
+    results, output = results.resolve(), output.resolve()
+    check_output(results, output)
     data = document(results)
     if output.exists():
         shutil.rmtree(output)

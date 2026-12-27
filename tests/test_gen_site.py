@@ -1,6 +1,7 @@
 import contextlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -76,6 +77,80 @@ class SiteTests(unittest.TestCase):
         self.assertIn("diff", recorded)
         self.assertLessEqual(recorded, set(lane["rank"]))
         self.assertEqual(lane["order"], ["err", "same", "diff", "exact"])
+
+    def test_the_output_never_replaces_the_inputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            base = Path(temp) / "base"
+            results = base / "results"
+            shutil.copytree(ROOT / "results", results)
+            before = {p.name: p.read_bytes() for p in results.iterdir()}
+            link = Path(temp) / "link"
+            link.symlink_to(results)
+            for source, output in ((results, results), (results, base), (results, results / "dist"), (results, link),
+                                   (results, ROOT / "site" / "dist")):
+                with self.subTest(output=output), self.assertRaisesRegex(ValueError, "overlaps the input"):
+                    gen_site.build(source, output)
+                self.assertEqual({p.name: p.read_bytes() for p in results.iterdir()}, before)
+
+    def test_a_path_may_run_through_the_other_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            results, dist = Path(temp) / "results", Path(temp) / "dist"
+            shutil.copytree(ROOT / "results", results)
+            gen_site.build(results, results / ".." / "dist")
+            for source in (dist / "old/../../results", dist / "link"):
+                with self.subTest(source=source):
+                    (dist / "old").mkdir()
+                    (dist / "link").symlink_to(results)
+                    gen_site.build(source, dist)
+                    self.assertTrue((dist / "data/run.json").exists())
+
+    def test_a_path_through_nothing_replaces_no_build(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dist, plain = Path(temp) / "dist", Path(temp) / "plain"
+            plain.write_text("a file")
+            (Path(temp) / "link").symlink_to("missing/..")
+            gen_site.build(ROOT / "results", dist)
+            (dist / "old.html").write_text("from an earlier build")
+            for source, output in ((ROOT / "results", plain / "../dist"), (ROOT / "missing/../results", dist),
+                                   (ROOT / "results", dist / "missing/.."),
+                                   (ROOT / "results", dist / "../link/dist")):
+                with self.subTest(output=output), self.assertRaises(OSError):
+                    gen_site.build(source, output)
+                self.assertTrue((dist / "old.html").exists())
+            with self.assertRaises(OSError):
+                gen_site.build(ROOT / "results", plain / "../fresh")
+            self.assertFalse((Path(temp) / "fresh").exists())
+            gen_site.build(ROOT / "results", dist / "../new/site")
+            self.assertTrue((Path(temp) / "new/site/index.html").exists())
+
+    @unittest.skipUnless(hasattr(os, "mkfifo"), "needs named pipes")
+    def test_a_named_pipe_is_not_a_previous_build(self):
+        with tempfile.TemporaryDirectory() as temp:
+            (Path(temp) / "index.html").write_text("another site")
+            (Path(temp) / "data").mkdir()
+            os.mkfifo(Path(temp) / "data/site.json")
+            self.assertFalse(gen_site.is_generated(Path(temp)))
+
+    def test_only_a_previous_build_is_replaced(self):
+        with tempfile.TemporaryDirectory() as temp:
+            work = Path(temp) / "work"
+            work.mkdir()
+            (work / "notes.txt").write_text("keep me")
+            (work / "index.html").write_text("another site")
+            (work / "data").mkdir()
+            (work / "data/site.json").write_text("[]")
+            result = subprocess.run([sys.executable, str(ROOT / "src/gen_site.py"), "--output", str(work)],
+                                    capture_output=True, text=True, check=False)
+            self.assertEqual(result.returncode, 1)
+            self.assertIn("is not a generated site", result.stderr)
+            self.assertEqual((work / "notes.txt").read_text(), "keep me")
+            dist = Path(temp) / "dist"
+            dist.mkdir()
+            gen_site.build(ROOT / "results", dist)
+            (dist / "old.html").write_text("from an earlier build")
+            gen_site.build(ROOT / "results", dist)
+            self.assertFalse((dist / "old.html").exists())
+            self.assertTrue((dist / "data/site.json").exists())
 
     def test_optional_carve(self):
         with tempfile.TemporaryDirectory() as temp:
