@@ -57,7 +57,7 @@ class ReportProseTests(unittest.TestCase):
         page = self.report(matrix=edit)
         prose = re.sub(r'\s+', ' ', page)
         self.assertIn('ODT 1, asciidoc', prose)
-        raw = re.search(r'raw, are (.*?)\. Markdown', prose).group(1)
+        raw = re.search(r'raw, are (.*?)\. Pandoc Markdown', prose).group(1)
         self.assertIn('<code>djot</code>', raw)
         self.assertNotIn('<code>muse</code>', raw)
 

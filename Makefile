@@ -114,7 +114,7 @@ docs/report.pdf: docs/index.html
 docs/overview.png: resources/overview.html
 	@profile=$$(mktemp -d); trap 'rm -rf "$$profile"' EXIT; \
 	  google-chrome --headless --disable-gpu --no-sandbox --hide-scrollbars \
-	  --force-device-scale-factor=2 --window-size=1080,1180 \
+	  --force-device-scale-factor=2 --window-size=1080,1235 \
 	  --user-data-dir="$$profile" --screenshot=$(CURDIR)/$@ \
 	  "file://$(CURDIR)/resources/overview.html"
 
