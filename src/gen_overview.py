@@ -68,7 +68,7 @@ out = [row("native", "reference", "ref", "#8a8981", "#b5b4ac")]
 if CV:
     out += [row("carve-ast", "bridge&#8202;&#8224;", "bridge", "#2a78d6", "#eb6834"),
             row("carve", "bridge&#8202;&#8224;", "bridge", "#2a78d6", "#eb6834")]
-TAGS = {"markdown": "markdown&#8202;&#8225;", "commonmark": "standard", "gfm": "GitHub"}
+TAGS = {"markdown": "&#8225;", "commonmark": "standard", "gfm": "GitHub"}
 out += [row(f, TAGS.get(f, ""), "", "#2a78d6", "#eb6834") for f in ROWS]
 
 src = open(OVERVIEW, encoding="utf-8").read()
