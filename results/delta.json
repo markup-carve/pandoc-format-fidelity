@@ -1,15 +1,15 @@
 {
- "generated": "2026-12-17T12:42:54Z",
+ "generated": "2026-12-27T05:19:51Z",
  "baseline": {
   "dir": "results-baseline",
   "run": {
-   "date": "2026-12-04T22:06:13Z",
+   "date": "2026-12-27T05:17:55Z",
    "pandoc": {
     "version": "3.14",
     "banner": "pandoc 3.14",
     "binary": "pandoc",
-    "pinned": "3.14",
-    "is_pin": true,
+    "pinned": "3.15",
+    "is_pin": false,
     "api": [
      1,
      23,
@@ -18,16 +18,16 @@
     ]
    },
    "probes": 66,
-   "commit": "480beef",
-   "dirty": true,
-   "python": "3.12.3",
+   "commit": null,
+   "dirty": false,
+   "python": "3.13.18",
    "platform": "Linux-x86_64"
   }
  },
  "candidate": {
   "dir": "results",
   "run": {
-   "date": "2026-12-17T12:41:03Z",
+   "date": "2026-12-27T05:16:33Z",
    "pandoc": {
     "version": "3.15",
     "banner": "pandoc 3.15",
@@ -42,9 +42,9 @@
     ]
    },
    "probes": 66,
-   "commit": "592aec7",
+   "commit": "aa54f63",
    "dirty": true,
-   "python": "3.14.10",
+   "python": "3.13.18",
    "platform": "Linux-x86_64"
   }
  },

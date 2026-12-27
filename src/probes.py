@@ -149,7 +149,7 @@ P("ol_style_alpha", [ol(style="LowerAlpha")], [ol()], "list")
 P("ol_delim_paren", [ol(delim="OneParen")], [ol()], "list")
 P("ol_example", [ol(style="Example")], [ol()], "list")
 P("list_nested", [{"t": "BulletList", "c": [[plain(TXT), BUL]]}],
-  [{"t": "BulletList", "c": [[plain(TXT)]]}], "list")
+  [{"t": "BulletList", "c": [[plain(TXT)], [plain(TXT)], [plain(TXT2)]]}], "list")
 P("list_loose", [{"t": "BulletList", "c": [[para(TXT)], [para(TXT2)]]}], [BUL], "list")
 P("deflist", [{"t": "DefinitionList", "c": [[[TXT], [[plain(TXT2)]]]]}],
   [{"t": "BulletList", "c": [[plain(TXT), plain(TXT2)]]}], "list")

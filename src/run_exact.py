@@ -18,7 +18,7 @@ import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-from common import PANDOC, WRITE_OPTS, canonical, key, plain_para, unwrap
+from common import KEEP, PANDOC, WRITE_OPTS, canonical, key, plain_para, unwrap
 from probes import PROBES, API
 
 FMTS = sys.argv[1].split(",") if len(sys.argv) > 1 else []
@@ -48,9 +48,10 @@ def work(args):
         return (fmt, name, "err")
     got = unwrap(got)
     want = PROBES[name]["rich"]
-    if key(plain_para(got)) == key(plain_para(want)):
+    keep = KEEP.get(name, ())
+    if key(plain_para(got, keep)) == key(plain_para(want, keep)):
         return (fmt, name, "exact")
-    if key(canonical(got)) == key(canonical(want)):
+    if key(canonical(got, keep=keep)) == key(canonical(want, keep=keep)):
         return (fmt, name, "canonical")
     return (fmt, name, "lossy")
 

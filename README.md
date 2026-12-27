@@ -31,6 +31,8 @@ one that does not - and the question is what pandoc does with the two of them:
 through the same writer with the same options, so whatever canonical styling that
 writer applies lands on both and cancels. A `same` verdict means pandoc emitted
 literally the same bytes for two different ASTs. Input formatting cannot produce that.
+The one thing removed before the round-trip comparison is the random id the ipynb
+writer stamps on every cell, which would make any two notebooks differ.
 
 **The exact lane is the one where canonicalization matters**, so it reports three
 verdicts instead of two. `canonical` means the content came back but the writer
@@ -41,6 +43,10 @@ short:
 - a measured `ColWidth` == `ColWidthDefault` - the number is the writer's arithmetic
 - raw `tex` == raw `latex` - alias for one target
 - header ids invented by `--auto_identifiers` are dropped
+
+A fold never applies to the feature a probe is about. `table_colwidth` counts a
+rounded width as `canonical` and a dropped one as `lossy`, and `list_loose` is the
+one probe where `Plain` and `Para` are not folded together, on the Carve side too.
 
 Counting those as loss overstates pandoc's markdown by eleven probes. Counting
 them as exact would hide real precision loss, like a column width rounded to the grid.

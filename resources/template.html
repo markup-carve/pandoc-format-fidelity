@@ -189,10 +189,10 @@
   using a format as storage rather than as output. The last column lists features the
   writer emits correctly but the matching reader cannot recover.</p>
   <div class="scroll">{{T2}}</div>
-  <p class="col dim small">ipynb's round-trip column is not meaningful: its <i>writer</i>
-  stamps a fresh UUID on every cell and the reader hands it back as a Div id, so two
-  conversions of the same document differ. Its exact column is measured after that
-  wrapper is stripped and is trustworthy.</p>
+  <p class="col dim small">The ipynb <i>writer</i> stamps a fresh UUID on every cell and
+  the reader hands it back as a Div id, so two conversions of the same document differ.
+  The round-trip column is measured with that id blanked, the exact column with the
+  whole wrapper stripped.</p>
 </section>
 
 <section>
