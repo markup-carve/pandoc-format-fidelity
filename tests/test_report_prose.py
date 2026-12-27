@@ -66,10 +66,10 @@ class ReportProseTests(unittest.TestCase):
         self.assertNotIn('also misses', tied)
         self.assertIn('also misses <code>softbreak</code> (<code>emph</code> could not be measured);',
                       finding(lambda d: d['epub'].update(emph='err')))
-        self.assertIn('misses nothing else (<code>softbreak</code> could not be measured);',
+        self.assertIn('misses nothing else that was measured (<code>softbreak</code> could not be measured);',
                       finding(lambda d: d['epub'].update(softbreak='err')))
         failed = finding(lambda d: d['html'].update({n: 'err' for n, v in d['html'].items() if v == 'same'}))
-        self.assertIn('miss none of the others (<code>rawinline_tex</code>', failed)
+        self.assertIn('miss none of the measured others (<code>rawinline_tex</code>', failed)
 
     def test_carve_losses_follow_the_measured_verdicts(self):
         def losses(page):

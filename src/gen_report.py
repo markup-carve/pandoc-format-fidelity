@@ -195,7 +195,9 @@ def unmeasured(f):
     return " (%s could not be measured)" % codes(failed) if failed else ""
 
 def misses(f, verb="misses"):
-    return "%s %s%s" % (verb, codes(lost(f)) or "none of the others", unmeasured(f))
+    failed = unmeasured(f)
+    none = "none of the measured others" if failed else "none of the others"
+    return "%s %s%s" % (verb, codes(lost(f)) or none, failed)
 
 def beside_html(f):
     """What a writer misses, told as an addition only where HTML misses the rest."""
@@ -203,7 +205,9 @@ def beside_html(f):
     if not shared or not set(shared) <= set(own):
         return misses(f)
     more = [n for n in own if n not in shared]
-    return ("also misses " + codes(more) if more else "misses nothing else") + unmeasured(f)
+    failed = unmeasured(f)
+    none = "misses nothing else that was measured" if failed else "misses nothing else"
+    return ("also misses " + codes(more) if more else none) + failed
 
 def full(g):
     """The document writers that express every probe of a group."""
