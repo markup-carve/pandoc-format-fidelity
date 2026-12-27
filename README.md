@@ -179,6 +179,10 @@ make check    # unit tests, the severity rubric, JSON sanity
 make controls # the two controls the report quotes (see src/controls.py)
 ```
 
+`python3 src/gen_site.py --output DIR` builds the website somewhere else. It
+replaces DIR, so it refuses one that overlaps its inputs or that holds anything
+other than a previous build.
+
 `make controls` is not part of the grid. It checks that the writer lane's comparison
 means what the report claims: every writer is asked to emit the same document twice
 (76 of 77 are byte-identical; `pdf` errors, so it cannot be checked), and the
