@@ -42,6 +42,13 @@ class ReportProseTests(unittest.TestCase):
             self.assertNotIn(text, page)
         self.assertIn('Seven things the matrix says', self.report())
 
+    def test_the_pages_say_how_a_rounded_column_width_scores(self):
+        dashboard = (ROOT / 'resources/dashboard.html').read_text()
+        site = (ROOT / 'site/index.html').read_text()
+        for page in (self.report(), dashboard, site):
+            self.assertIn('width that comes back rounded', re.sub(r'\s+', ' ', page))
+        self.assertNotIn('except in the probe about that very feature', site)
+
     def test_counts_in_the_prose_come_from_the_grids(self):
         def edit(data):
             data['odt'] = dict.fromkeys(data['odt'], 'same')

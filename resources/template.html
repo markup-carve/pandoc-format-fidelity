@@ -39,7 +39,9 @@
     beside it: the content came back but the writer restyled it - a default-aligned
     column reported as left-aligned, a measured column width where the source gave
     none, raw <code>tex</code> for raw <code>latex</code>, a heading id invented by
-    <code>--auto_identifiers</code>. Counting those as loss overstates pandoc's markdown by {{MARKDOWN_CANONICAL}} probes, so they get their own column instead of being folded either way.</p>
+    <code>--auto_identifiers</code>. Counting those as loss overstates pandoc's markdown by {{MARKDOWN_CANONICAL}} probes, so they get their own column instead of being folded either way.
+    In the column width probe, a width that comes back rounded is canonical too, not a loss;
+    a dropped one is lossy.</p>
     <p>Every writer runs with <code>--wrap=preserve</code>. Without it a wrapping
     writer turns a SoftBreak into a space, and the probe reads as "cannot express" for
     a distinction the format handles fine - that alone moved 45 writers.</p>
