@@ -43,6 +43,12 @@ def load_run(d):
     return json.loads(p.read_text(encoding="utf-8"))
 
 
+def delta_for(delta, run):
+    """The delta if it judges this very run, else None: a rerun leaves the old
+    delta.json in place, and its verdict says nothing about the new numbers."""
+    return delta if delta and delta["candidate"].get("run") == run else None
+
+
 def count(row, want):
     return sum(1 for n in PROBES if row.get(n) == want) if row else 0
 

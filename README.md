@@ -141,6 +141,10 @@ candidate no longer measures all leave the gate comparing less than it thinks,
 and all three used to report a clean run. Opt-in lanes are exempt: not running
 one is a choice.
 
+The dashboard and the website show a delta only when its candidate is the run
+they describe. After `make lanes` they say none is recorded until `make delta`
+has judged the new results.
+
 `--record results/history.jsonl` appends one summary line per run, which is what
 the dashboard's trend line reads.
 

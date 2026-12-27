@@ -100,7 +100,7 @@ def document(directory):
         validate(carve_rt["lanes"], carve_rt["fixtures"], "carve-rt.json")
     history_path = directory / "history.jsonl"
     history = [json.loads(line) for line in history_path.read_text().splitlines() if line.strip()] if history_path.exists() else []
-    delta = load(directory, "delta.json", True)
+    delta = scoreboard.delta_for(load(directory, "delta.json", True), run)
     return {"run": run, "totals": totals, "rows": rows,
             "probes": [{"name": name, "class": severity.SEVERITY[name],
                         "weight": severity.weight(name), **ast["probes"][name]} for name in PROBES],
