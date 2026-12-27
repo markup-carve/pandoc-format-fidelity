@@ -121,15 +121,12 @@ function stripPos(x) {
     return x;
 }
 
-/** Trailing whitespace is the formatter's, not the document's. */
-const normText = (s) => String(s).replace(/[ \t]+$/gm, '').replace(/\n+$/, '\n');
-
 function astKey(carveText) {
     return JSON.stringify(stripPos(carveToCarveAst(carveText)));
 }
 
 function verdict(source, got) {
-    if (normText(got) === normText(source)) return 'exact';
+    if (got === source) return 'exact';
     let sameAst;
     try {
         sameAst = astKey(got) === astKey(source);
@@ -154,11 +151,23 @@ function pandocRun(args, input) {
 // The container formats wrap a whole document in chrome of their own: epub and
 // fb2 add an empty title header, ipynb a cell Div. Without stripping it every
 // fixture comes back "lossy" for a reason that has nothing to do with the
-// fixture - epub scored 0 of 40 before this. Same list as common.unwrap() on
-// the pandoc side, and it has to stay the same list.
+// fixture - epub scored 0 of 40 before this. Same class list as
+// common.unwrap() on the pandoc side, but the fixtures here can hold a
+// `::: section` of their own, so only what the format added comes off.
 const WRAPCLS = new Set(['cell', 'section']);
 
-function unwrap(blocks) {
+// Formats whose writer or reader always adds one Div around the whole document.
+const CONTAINERS = new Set(['epub', 'fb2', 'ipynb']);
+
+/** The section Div epub, fb2 and djot put around a heading, taking its id. */
+function isHeadingSection(div, fmt) {
+    const first = div.c[1][0];
+    return ['epub', 'fb2', 'djot'].includes(fmt)
+        && first?.t === 'Header' && first.c[1][0] === '';
+}
+
+function unwrap(blocks, fmt) {
+    let outer = CONTAINERS.has(fmt);
     let changed = true;
     while (changed) {
         changed = false;
@@ -171,7 +180,9 @@ function unwrap(blocks) {
         }
         blocks = out;
         if (blocks.length === 1 && blocks[0]?.t === 'Div'
-            && (blocks[0].c?.[0]?.[1] ?? []).some((c) => WRAPCLS.has(c))) {
+            && (blocks[0].c?.[0]?.[1] ?? []).some((c) => WRAPCLS.has(c))
+            && (outer || isHeadingSection(blocks[0], fmt))) {
+            outer = false;
             blocks = blocks[0].c[1];
             changed = true;
         }
@@ -196,7 +207,7 @@ function throughFormat(doc, fmt) {
     for (const k of Object.keys(doc.meta ?? {})) {
         if (doc2.meta && k in doc2.meta) meta[k] = doc2.meta[k];
     }
-    return { ...doc2, meta, blocks: unwrap(doc2.blocks) };
+    return { ...doc2, meta, blocks: unwrap(doc2.blocks, fmt) };
 }
 
 const files = readdirSync(FIXTURES).filter((f) => f.endsWith('.crv')).sort();

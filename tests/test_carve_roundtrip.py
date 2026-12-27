@@ -139,6 +139,104 @@ sys.exit(3)
             self.assertNotIn(str(bindir), failure['message'])
             self.assertNotIn(str(home.relative_to(root)), failure['message'])
 
+    def measure(self, fixtures, read, formats):
+        """Verdicts for fixtures that spell their Pandoc blocks as JSON, with
+        `read` (Python source over `blocks` and `fmt`) as the format's reader."""
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'results').mkdir()
+            (root / 'fixtures' / 'carve').mkdir(parents=True)
+            for name in ('run_carve_rt.mjs', 'checkout_revision.mjs', 'scrub_paths.mjs'):
+                shutil.copy(ROOT / 'src' / name, root / 'src' / name)
+            for name, blocks in fixtures.items():
+                (root / 'fixtures' / 'carve' / (name + '.crv')).write_text(
+                    json.dumps(blocks, separators=(',', ':')))
+            self.install_renderer(root)
+            (root / 'bridge.mjs').write_text("""
+export const carveToPandoc = (source) => ({doc: {blocks: JSON.parse(source), meta: {}}});
+export const pandocToCarve = (doc) => ({carve: JSON.stringify(doc.blocks)});
+export const carveToCarveAst = (source) => ({source});
+""")
+            pandoc = root / 'pandoc'
+            pandoc.write_text("""#!/usr/bin/env python3
+import json, sys
+if '--version' in sys.argv:
+    print('pandoc test double')
+    sys.exit(0)
+doc = json.load(sys.stdin)
+fmt = sys.argv[2]
+blocks = doc['blocks']
+def div(classes, content, id=''):
+    return {'t': 'Div', 'c': [[id, classes, []], content]}
+if fmt != 'json':
+    doc['blocks'] = %s
+json.dump(doc, sys.stdout)
+""" % read)
+            pandoc.chmod(0o755)
+            subprocess.run(['node', str(root / 'src' / 'run_carve_rt.mjs')],
+                           env={**os.environ, 'CARVE_BRIDGE': str(root / 'bridge.mjs'),
+                                'PANDOC': str(pandoc), 'CARVE_RT_FORMATS': ','.join(formats)},
+                           check=True, capture_output=True, text=True)
+            return json.loads((root / 'results' / 'carve-rt.json').read_text())['lanes']
+
+    PARA = {'t': 'Para', 'c': [{'t': 'Str', 'c': 'text'}]}
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the Carve runner')
+    def test_an_authored_wrapper_is_not_conversion_chrome(self):
+        def div(cls):
+            return [{'t': 'Div', 'c': [['', [cls], []], [self.PARA]]}]
+        fixtures = {'section': div('section'), 'cell': div('cell'), 'plain': [self.PARA]}
+        kept = self.measure(fixtures, 'blocks', ['markdown', 'djot'])
+        for fmt in ('markdown', 'djot'):
+            self.assertEqual(kept[fmt], dict.fromkeys(fixtures, 'exact'))
+        wrapped = self.measure(
+            fixtures, "[div(['section' if fmt == 'epub' else 'cell'], blocks, 'x')]", ['epub', 'ipynb'])
+        for fmt in ('epub', 'ipynb'):
+            self.assertEqual(wrapped[fmt], dict.fromkeys(fixtures, 'exact'))
+        # fb2 drops the authored Div and adds one spelled exactly like it.
+        swapped = self.measure({'section': div('section')},
+                               "[div(['section'], blocks[0]['c'][1])]", ['fb2'])
+        self.assertEqual(swapped['fb2']['section'], 'lossy')
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the Carve runner')
+    def test_heading_sections_come_off_only_where_the_reader_adds_them(self):
+        def heading(ident):
+            return {'t': 'Header', 'c': [2, [ident, [], []], [{'t': 'Str', 'c': 'T'}]]}
+        lanes = self.measure({'heading': [heading('')]}, "[div(['section'], blocks, 'T')]",
+                             ['djot', 'markdown'])
+        self.assertEqual(lanes['djot']['heading'], 'exact')
+        self.assertEqual(lanes['markdown']['heading'], 'lossy')
+        nested = self.measure({'heading': [heading('')]},
+                              "[div(['section'], [div(['section', 'level2'], blocks, 'T')])]", ['epub'])
+        self.assertEqual(nested['epub']['heading'], 'exact')
+
+    @unittest.skipUnless(shutil.which('node'), 'Node is required for the Carve runner')
+    def test_changed_trailing_whitespace_in_a_code_block_is_lossy(self):
+        source = '```\nx  \n```\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            (root / 'src').mkdir()
+            (root / 'results').mkdir()
+            (root / 'fixtures' / 'carve').mkdir(parents=True)
+            for name in ('run_carve_rt.mjs', 'checkout_revision.mjs', 'scrub_paths.mjs'):
+                shutil.copy(ROOT / 'src' / name, root / 'src' / name)
+            (root / 'fixtures' / 'carve' / 'changed.crv').write_text(source)
+            (root / 'fixtures' / 'carve' / 'kept.crv').write_text(source + '\n')
+            self.install_renderer(root)
+            (root / 'bridge.mjs').write_text("""
+export const carveToPandoc = (source) => ({doc: {source, blocks: [], meta: {}}});
+export const pandocToCarve = ({source}) => ({
+    carve: source.endsWith('\\n\\n') ? source : source.replace('x  ', 'x ')});
+export const carveToCarveAst = (source) => ({source});
+""")
+            subprocess.run(['node', str(root / 'src' / 'run_carve_rt.mjs')],
+                           env={**os.environ, 'CARVE_BRIDGE': str(root / 'bridge.mjs'),
+                                'PANDOC': 'false', 'CARVE_RT_FORMATS': 'none'},
+                           check=True, capture_output=True, text=True)
+            lanes = json.loads((root / 'results' / 'carve-rt.json').read_text())['lanes']
+        self.assertEqual(lanes['bridge'], {'changed': 'lossy', 'kept': 'exact'})
+
     def test_dashboard_labels_explicit_empty_cell(self):
         data = {'fixtures': {'comment': {}, 'table-ragged': {}, 'table-span': {}, 'table-rowspan': {}}, 'formats': [],
                 'lanes': {'bridge': {'comment': 'respelled', 'table-ragged': 'lossy'}}}
