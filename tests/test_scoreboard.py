@@ -50,6 +50,16 @@ class TestScoreboard(unittest.TestCase):
         self.assertEqual(carve["carve-ast"]["semantic_content"]["pct"], 100.0)
         self.assertEqual(sorted(scoreboard.rows(self.d)), ["html"])
 
+    def test_a_canonical_bridge_probe_counts_as_kept_but_not_as_exact(self):
+        first, second = list(PROBES)[:2]
+        lane = {n: "exact" for n in PROBES}
+        lane[first] = lane[second] = "diff"
+        self.write("carve.json", {"source": lane, "ast": lane, "canonical": {"source": [first]}})
+        row = scoreboard.carve_rows(self.d)["carve"]
+        self.assertEqual((row["exact"], row["canonical"], row["lossy"]), (len(PROBES) - 2, 1, 1))
+        self.assertLess(row["semantic_exact"]["pct"], row["semantic_content"]["pct"])
+        self.assertLess(row["semantic_content"]["pct"], 100.0)
+
     def test_a_bridge_lane_with_no_successful_conversion_still_scores(self):
         self.write("carve.json", {
             "source": {n: "err" for n in PROBES}, "ast": {n: "exact" for n in PROBES},
