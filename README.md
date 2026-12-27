@@ -127,7 +127,8 @@ verdicts, so a cell that drops rank is a regression and one that rises is an
 improvement. `thresholds.json` decides whether that passes, and the exit code is
 the gate. Use the profile for the comparison being made:
 
-- **`pin`** - the repo's own results against the pinned pandoc. Nothing may move.
+- **`pin`** - the repo's own results against the pinned pandoc. Nothing may move:
+  `max_changes` also counts improvements and cells that were not there before.
 - **`release`** - a new pandoc release against the previous pin. It records
   changed pandoc cells and rejects content loss or excessive structural movement.
   The opt-in Carve lanes are measured separately when the bridge version changes.
