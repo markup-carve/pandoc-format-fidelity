@@ -321,8 +321,8 @@ function render() {
     entry.append(text)
     $('run-strip').append(entry)
   }
-  const stale = run.stale_banner ?? run.pandoc.stale_banner
-  if (stale) { $('stale-banner').hidden = false; $('stale-banner').textContent = `Warning: stale pandoc banner. ${typeof stale === 'string' ? stale : JSON.stringify(stale)}` }
+  const source = run.pandoc.source
+  if (source?.stale_banner) { $('stale-banner').hidden = false; $('stale-banner').textContent = `Warning: build identity unsettled. The measured pandoc calls itself ${source.names_itself}, but came from a run created ${source.date}.` }
   for (const [key, label, value] of [['writers', 'Writers measured', data.totals.formats], ['roundtrip', 'Round-trip formats', data.totals.readable], ['probes', 'Isolated probes', data.probes.length], ['semantic', 'Median semantic fidelity', `${data.totals.semantic_pct_median ?? 'n/a'}%`]]) {
     const stat = el('div')
     stat.append(el('strong', value, { id: `stat-${key}` }), el('span', label))

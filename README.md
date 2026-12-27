@@ -90,8 +90,8 @@ A release identifies itself well enough; a nightly does not. When the caller
 knows which upstream build it fetched, it says so through `PANDOC_SOURCE_RUN`,
 `PANDOC_SOURCE_DATE`, `PANDOC_SOURCE_REF` and `PANDOC_SOURCE_URL`, and the stamp
 records it alongside the banner. If the build names itself after a different day
-than the run it came from, the stamp says `stale_banner`, the dashboard leads
-with it, and the nightly job fails: a night measured against a build whose
+than the run it came from, the stamp says `stale_banner`, the dashboard and the
+website lead with it, and the nightly job fails: a night measured against a build whose
 identity is not settled is worse than a night not measured, because the delta
 reads as authoritative either way. That is not hypothetical - on 2026-09-08 the
 watch measured a build calling itself `3.10.2-nightly-2026-08-16` pulled from an

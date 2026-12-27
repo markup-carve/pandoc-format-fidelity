@@ -70,6 +70,13 @@ class SiteTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "keys disagree"):
                 gen_site.document(directory)
 
+    def test_the_carve_lane_ranks_every_recorded_verdict(self):
+        lane = gen_site.document(ROOT / "results")["lanes"]["carve"]
+        recorded = {v for row in lane["grid"].values() for v in row.values()}
+        self.assertIn("diff", recorded)
+        self.assertLessEqual(recorded, set(lane["rank"]))
+        self.assertEqual(lane["order"], ["err", "same", "diff", "exact"])
+
     def test_optional_carve(self):
         with tempfile.TemporaryDirectory() as temp:
             directory = Path(temp) / "results"

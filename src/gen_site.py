@@ -91,8 +91,8 @@ def document(directory):
         for key, rt in carve.get("rt", {}).items():
             validate({key: rt}, PROBES, "carve.json roundtrip")
         lanes["carve"] = {"title": "Carve bridge", "grid": grid,
-                          "columns": list(PROBES), "rank": {"err": 0, "same": 1, "canonical": 2, "exact": 3},
-                          "order": ["err", "same", "canonical", "exact"]}
+                          "columns": list(PROBES), "rank": {"err": 0, "same": 1, "diff": 2, "exact": 3},
+                          "order": ["err", "same", "diff", "exact"]}
     carve_rt = clean_bridge(load(directory, "carve-rt.json", True))
     if carve_rt["measured"]:
         carve_rt["rank"] = LANES["carve_rt"]["rank"]
