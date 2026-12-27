@@ -1,9 +1,9 @@
 {
- "generated": "2026-12-27T06:56:37Z",
+ "generated": "2026-12-27T19:51:15Z",
  "baseline": {
   "dir": "results-baseline",
   "run": {
-   "date": "2026-12-27T06:46:55Z",
+   "date": "2026-12-27T19:48:59Z",
    "pandoc": {
     "version": "3.14",
     "banner": "pandoc 3.14",
@@ -18,8 +18,8 @@
     ]
    },
    "probes": 66,
-   "commit": "621fe3b",
-   "dirty": false,
+   "commit": "9ab4698",
+   "dirty": true,
    "python": "3.12.3",
    "platform": "Linux-x86_64"
   }
@@ -27,7 +27,7 @@
  "candidate": {
   "dir": "results",
   "run": {
-   "date": "2026-12-27T06:51:59Z",
+   "date": "2026-12-27T19:50:54Z",
    "pandoc": {
     "version": "3.15",
     "banner": "pandoc 3.15",
@@ -42,7 +42,7 @@
     ]
    },
    "probes": 66,
-   "commit": "621fe3b",
+   "commit": "3e05502",
    "dirty": false,
    "python": "3.12.3",
    "platform": "Linux-x86_64"
@@ -208,5 +208,5 @@
  },
  "breaches": [],
  "status": "ok",
- "rescored": "The baseline was measured again with the new rules, so this comparison shows only what changed between the two pandoc versions. Against the results published before, 42 cells drop (20 round trip, 22 exact) and the median semantic fidelity goes from 38.5% to 36.8%, without a change in pandoc."
+ "rescored": "A final newline that a code or raw block gains no longer counts as a loss, for any format. The baseline was measured again with the new rule. Exact counts do not change, and nine formats rise in semantic fidelity without a change in pandoc."
 }
