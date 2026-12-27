@@ -121,7 +121,8 @@ verdicts, so a cell that drops rank is a regression and one that rises is an
 improvement. `thresholds.json` decides whether that passes, and the exit code is
 the gate. Use the profile for the comparison being made:
 
-- **`pin`** - the repo's own results against the pinned pandoc. Nothing may move.
+- **`pin`** - the repo's own results against the pinned pandoc. Nothing may move:
+  `max_changes` also counts improvements and cells that were not there before.
 - **`release`** - a new pandoc release against the previous pin. It records
   changed pandoc cells and rejects content loss or excessive structural movement.
   The opt-in Carve lanes are measured separately when the bridge version changes.
@@ -140,6 +141,10 @@ that failed to be written, a `BASELINE` that points at nothing, or a format the
 candidate no longer measures all leave the gate comparing less than it thinks,
 and all three used to report a clean run. Opt-in lanes are exempt: not running
 one is a choice.
+
+The dashboard and the website show a delta only when its candidate is the run
+they describe. After `make lanes` they say none is recorded until `make delta`
+has judged the new results.
 
 `--record results/history.jsonl` appends one summary line per run, which is what
 the dashboard's trend line reads.

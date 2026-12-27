@@ -1,3 +1,5 @@
+import contextlib
+import io
 import json
 from pathlib import Path
 import shutil
@@ -5,7 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
+import gen_dashboard
 import gen_site
 import scoreboard
 from probes import PROBES
@@ -76,3 +80,24 @@ class SiteTests(unittest.TestCase):
             self.assertFalse(data["carve"]["measured"])
             self.assertFalse(data["carve_rt"]["measured"])
             self.assertNotIn("carve", data["lanes"])
+
+    def test_a_delta_of_an_earlier_run_is_not_shown(self):
+        with tempfile.TemporaryDirectory() as temp:
+            directory = Path(temp) / "results"
+            shutil.copytree(ROOT / "results", directory)
+            run = json.loads((directory / "run.json").read_text())
+            delta = json.loads((directory / "delta.json").read_text())
+            delta["candidate"]["run"] = run
+            (directory / "delta.json").write_text(json.dumps(delta))
+            self.assertEqual(gen_site.document(directory)["delta"]["status"], delta["status"])
+            run["date"] = "2030-01-01T00:00:00Z"
+            (directory / "run.json").write_text(json.dumps(run))
+            self.assertEqual(gen_site.document(directory)["delta"],
+                             {"status": "unmeasured", "counts": {}, "changes": []})
+            page = Path(temp) / "dashboard.html"
+            with mock.patch.object(gen_dashboard, "RESULTS", directory), \
+                    mock.patch.object(gen_dashboard, "OUT", page), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                gen_dashboard.main()
+            self.assertIn("no delta recorded for this run", page.read_text())
+            self.assertNotIn("within thresholds", page.read_text())

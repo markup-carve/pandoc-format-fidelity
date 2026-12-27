@@ -115,7 +115,7 @@ def table_scores(board):
 
 def table_delta(delta):
     if not delta:
-        return ('<p class="empty">No delta recorded. Run '
+        return ('<p class="empty">No delta recorded for this run. Run '
                 '<code>make delta BASELINE=&lt;dir&gt;</code> to compare this results '
                 'set against another one.</p>')
     rows = [c for c in delta["changes"] if c["direction"] in ("worse", "better")]
@@ -355,7 +355,7 @@ def delta_status(delta, run):
     if run and run.get("dirty"):
         out.append('<span class="badge warn">measured from a dirty checkout</span>')
     if not delta:
-        out.append('<span class="badge warn">no delta recorded</span>')
+        out.append('<span class="badge warn">no delta recorded for this run</span>')
         return "".join(out)
     t = delta["tally"]
     ok = delta["status"] == "ok"
@@ -382,7 +382,7 @@ def main():
     if run is None:
         raise SystemExit("results/run.json is missing - run `make stamp` (or `make "
                          "lanes`) so the dashboard can say which pandoc it describes")
-    delta = read_json(RESULTS / "delta.json")
+    delta = scoreboard.delta_for(read_json(RESULTS / "delta.json"), run)
     carve_rt = read_json(RESULTS / "carve-rt.json")
     history = read_history(RESULTS / "history.jsonl")
     thresholds = read_json(THRESHOLDS, {})
