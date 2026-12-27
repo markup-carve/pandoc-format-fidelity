@@ -74,6 +74,10 @@ class TestCarveCanonical(unittest.TestCase):
         self.assertTrue(self.verdict(header("a"), header("")))
         self.assertFalse(self.verdict(header(""), header("mine")))
         self.assertFalse(self.verdict(header("other"), header("mine")))
+        self.assertFalse(self.verdict(header("b") + header("a"), header("a") + header("b")))
+        titled = lambda title, text: [{"t": "CodeBlock", "c": [["", [], [["carve-title", title]]], text]}]
+        self.assertTrue(self.verdict(titled("t", "x\n"), titled("t", "x")))
+        self.assertFalse(self.verdict(titled("u", "x\n"), titled("t", "x")))
         for block in (para("a"), code("x")[0]):
             self.assertFalse(self.verdict([{"t": "Div", "c": [["", ["carve-paragraph"], []], [block]]}], [block]))
 
