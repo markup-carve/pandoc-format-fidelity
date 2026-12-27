@@ -190,13 +190,20 @@ def lost(f):
     """Probes a writer cannot express. One it failed on (`err`) proves nothing."""
     return [n for n in PROBES if W[f].get(n) == "same"]
 
+def unmeasured(f):
+    failed = [n for n in PROBES if W[f].get(n) == "err"]
+    return " (%s could not be measured)" % codes(failed) if failed else ""
+
+def misses(f, verb="misses"):
+    return "%s %s%s" % (verb, codes(lost(f)) or "none of the others", unmeasured(f))
+
 def beside_html(f):
     """What a writer misses, told as an addition only where HTML misses the rest."""
     own, shared = lost(f), lost("html")
-    if not set(shared) <= set(own):
-        return "misses " + (codes(own) or "nothing")
+    if not shared or not set(shared) <= set(own):
+        return misses(f)
     more = [n for n in own if n not in shared]
-    return "also misses " + codes(more) if more else "misses nothing else"
+    return ("also misses " + codes(more) if more else "misses nothing else") + unmeasured(f)
 
 def full(g):
     """The document writers that express every probe of a group."""
@@ -263,7 +270,7 @@ stats = {
     "NCOMPARED": str(len(EX) - len(CARVE) - 1),
     "HTML_PEERS": codes(f for f in sorted(W) if f not in CARVE
                         and all(W[f].get(n) == W["html"].get(n) for n in PROBES)),
-    "HTML_MISSING": codes(lost("html")),
+    "HTML_MISSES": misses("html", "miss"),
     "TABLE_FULL": full("table"),
     "RAW_FULL": full("raw"),
     "RTF_DROPPED": codes(n for n in PROBES
