@@ -30,7 +30,7 @@ def roundtrip(blocks, fmt):
         return ("ERR", back.stderr[:150].decode("utf8", "replace"))
     try:
         got = json.loads(back.stdout)["blocks"]
-        return ("OK", key(drop_cell_ids(got) if fmt == "ipynb" else got))
+        return ("OK", key(drop_cell_ids(got, blocks) if fmt == "ipynb" else got))
     except Exception as e:  # noqa: BLE001 - reported as a cell value
         return ("ERR", str(e)[:120])
 

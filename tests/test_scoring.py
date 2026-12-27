@@ -17,6 +17,7 @@ import unittest
 import uuid
 from unittest import mock
 
+import common
 from probes import PROBES
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -96,6 +97,11 @@ class TestRoundtripLane(unittest.TestCase):
     def test_an_id_the_probe_authored_still_counts(self):
         self.assertEqual(self.verdict("div_attrs", "ipynb", self.cell), "diff")
         self.assertEqual(self.verdict("div_attrs", "html", lambda b: b), "diff")
+
+    def test_only_a_cell_id_the_source_lacks_is_blanked(self):
+        given = [{"t": "Div", "c": [["alpha", ["cell", "markdown"], []], []]}]
+        self.assertEqual(common.drop_cell_ids(given, given), given)
+        self.assertEqual(common.drop_cell_ids(given, [])[0]["c"][0][0], "")
 
 
 class TestProbes(unittest.TestCase):

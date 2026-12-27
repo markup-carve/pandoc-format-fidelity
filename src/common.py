@@ -131,11 +131,17 @@ def unwrap(blocks):
     return blocks
 
 
-def drop_cell_ids(blocks):
+def cell_id(b):
+    return b["c"][0][0] if b.get("t") == "Div" and "cell" in b["c"][0][1] else ""
+
+
+def drop_cell_ids(blocks, written):
     """Blank the random id the ipynb writer stamps on every cell: it makes any
-    two conversions differ, whatever the documents said."""
+    two conversions differ, whatever the documents said. An id the `written`
+    blocks gave a cell is content and stays."""
+    authored = {cell_id(b) for b in written}
     return [{**b, "c": [["", *b["c"][0][1:]], b["c"][1]]}
-            if b.get("t") == "Div" and "cell" in b["c"][0][1] else b
+            if cell_id(b) not in authored | {""} else b
             for b in blocks]
 
 
