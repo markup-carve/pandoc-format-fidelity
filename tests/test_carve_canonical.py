@@ -2,6 +2,7 @@
 of bridge additions. Both copies have to agree, and the list must not hide a loss."""
 import json
 import pathlib
+import shutil
 import subprocess
 import unittest
 
@@ -21,10 +22,14 @@ def node(expression, value):
     return json.loads(done.stdout)
 
 
+MATH = {"t": "Para", "c": [{"t": "Math", "c": [{"t": "DisplayMath"}, "x"]}]}
+
+
 def para(text):
     return {"t": "Para", "c": [{"t": "Str", "c": text}]}
 
 
+@unittest.skipUnless(shutil.which("node"), "needs node")
 class TestCarveCanonical(unittest.TestCase):
     def test_both_copies_of_canonical_agree_on_every_probe(self):
         sides = {"%s/%s" % (n, side): [n, p[side]] for n, p in PROBES.items() for side in ("rich", "degraded")}
@@ -38,8 +43,12 @@ class TestCarveCanonical(unittest.TestCase):
     def test_bridge_additions_are_folded(self):
         code = lambda text, pairs=(): [{"t": "CodeBlock", "c": [["", ["js"], list(pairs)], text]}]
         self.assertTrue(self.verdict(code("x\n", [["carve-title", "t"]]), code("x")))
-        wrapped = [{"t": "Div", "c": [["", ["carve-paragraph"], [["carve-block-math", "1"]]], [para("a")]]}]
-        self.assertTrue(self.verdict(wrapped, [para("a")]))
+        wrapped = [{"t": "Div", "c": [["", ["carve-paragraph"], [["carve-block-math", "1"]]], [MATH]]}]
+        self.assertTrue(self.verdict(wrapped, [MATH]))
+
+    def test_a_newline_the_input_had_and_key_order_do_not_count(self):
+        want = [{"t": "CodeBlock", "c": [["", [], []], "x\n"]}]
+        self.assertTrue(self.verdict([{"c": [["", [], [["carve-title", "t"]]], "x\n"], "t": "CodeBlock"}], want))
 
     def test_losses_stay_losses(self):
         code = lambda text, pairs=(): [{"t": "CodeBlock", "c": [["", [], list(pairs)], text]}]
@@ -49,7 +58,9 @@ class TestCarveCanonical(unittest.TestCase):
         self.assertFalse(self.verdict([para("a")], [para("b")]))
         for attr in (["id", ["carve-paragraph"], []], ["", ["carve-paragraph", "mine"], []],
                      ["", ["carve-paragraph"], [["k", "v"]]]):
-            self.assertFalse(self.verdict([{"t": "Div", "c": [attr, [para("a")]]}], [para("a")]))
+            self.assertFalse(self.verdict([{"t": "Div", "c": [attr, [MATH]]}], [MATH]))
+        for block in (para("a"), code("x")[0]):
+            self.assertFalse(self.verdict([{"t": "Div", "c": [["", ["carve-paragraph"], []], [block]]}], [block]))
 
     def test_no_probe_degrades_into_a_canonical_verdict(self):
         """A lane that returned the degraded document must never score."""

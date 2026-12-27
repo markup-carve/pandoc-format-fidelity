@@ -30,25 +30,34 @@ const isAttr = (x) => x.length === 3 && typeof x[0] === 'string' && strings(x[1]
     && Array.isArray(x[2]) && x[2].every((kv) => strings(kv) && kv.length === 2);
 const unmark = ([id, classes, pairs]) => [id, classes, pairs.filter(([k]) => !k.startsWith('carve-'))];
 
+const isLone = (blocks) => blocks.length === 1 && ['Para', 'Plain'].includes(blocks[0].t)
+    && blocks[0].c.length === 1 && ['Image', 'Math'].includes(blocks[0].c[0].t);
+
+// Like common.key(): object keys in any order compare equal.
+const key = (x) => JSON.stringify(x, (_, v) => (v && typeof v === 'object' && !Array.isArray(v)
+    ? Object.fromEntries(Object.entries(v).sort(([a], [b]) => (a < b ? -1 : 1))) : v));
+
 /**
  * Remove what the bridge added. For the converted side only, so nothing the
  * input carried can be folded away: `carve-` attributes, the `carve-paragraph`
  * Div around a lone image or formula, and the final newline Carve keeps in code
  * and raw blocks.
  */
-export function withoutBridgeNotes(x) {
-    if (Array.isArray(x)) return isAttr(x) ? unmark(x) : x.map(withoutBridgeNotes);
+export function withoutBridgeNotes(x, newline = /\n$/) {
+    const strip = (i) => withoutBridgeNotes(i, newline);
+    if (Array.isArray(x)) return isAttr(x) ? unmark(x) : x.map(strip);
     if (!x || typeof x !== 'object' || !('c' in x)) return x;
-    if (x.t === 'CodeBlock') return { ...x, c: [unmark(x.c[0]), x.c[1].replace(/\n$/, '')] };
-    if (x.t === 'RawBlock') return { ...x, c: [x.c[0], x.c[1].replace(/\n$/, '')] };
+    if (x.t === 'CodeBlock') return { ...x, c: [unmark(x.c[0]), x.c[1].replace(newline, '')] };
+    if (x.t === 'RawBlock') return { ...x, c: [x.c[0], x.c[1].replace(newline, '')] };
     if (x.t === 'Div') {
         const [id, classes, pairs] = unmark(x.c[0]);
-        if (!id && !pairs.length && x.c[1].length === 1 && classes.length === 1 && classes[0] === 'carve-paragraph') {
-            return withoutBridgeNotes(x.c[1][0]);
+        if (!id && !pairs.length && isLone(x.c[1]) && classes.length === 1 && classes[0] === 'carve-paragraph') {
+            return strip(x.c[1][0]);
         }
     }
-    return { ...x, c: withoutBridgeNotes(x.c) };
+    return { ...x, c: strip(x.c) };
 }
 
-export const isCanonical = (name, got, want) =>
-    JSON.stringify(canonical(withoutBridgeNotes(got), KEEP[name])) === JSON.stringify(canonical(want, KEEP[name]));
+/** The second pattern matches nothing: a final newline the input had stays. */
+export const isCanonical = (name, got, want) => [/\n$/, /(?!)/].some((newline) =>
+    key(canonical(withoutBridgeNotes(got, newline), KEEP[name])) === key(canonical(want, KEEP[name])));
