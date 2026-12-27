@@ -204,8 +204,9 @@ json.dump(doc, sys.stdout)
         def heading(ident):
             return {'t': 'Header', 'c': [2, [ident, [], []], [{'t': 'Str', 'c': 'T'}]]}
         lanes = self.measure({'heading': [heading('')]}, "[div(['section'], blocks, 'T')]",
-                             ['djot', 'markdown'])
-        self.assertEqual(lanes['djot']['heading'], 'exact')
+                             ['djot', 'djot+east_asian_line_breaks', 'epub-smart', 'markdown'])
+        for fmt in ('djot', 'djot+east_asian_line_breaks', 'epub-smart'):
+            self.assertEqual(lanes[fmt]['heading'], 'exact')
         self.assertEqual(lanes['markdown']['heading'], 'lossy')
         nested = self.measure({'heading': [heading('')]},
                               "[div(['section'], [div(['section', 'level2'], blocks, 'T')])]", ['epub'])

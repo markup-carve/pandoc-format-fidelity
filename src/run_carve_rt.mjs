@@ -159,15 +159,18 @@ const WRAPCLS = new Set(['cell', 'section']);
 // Formats whose writer or reader always adds one Div around the whole document.
 const CONTAINERS = new Set(['epub', 'fb2', 'ipynb']);
 
+/** `epub+smart` is still epub. */
+const baseFormat = (fmt) => fmt.split(/[+-]/)[0];
+
 /** The section Div epub, fb2 and djot put around a heading, taking its id. */
 function isHeadingSection(div, fmt) {
     const first = div.c[1][0];
-    return ['epub', 'fb2', 'djot'].includes(fmt)
+    return ['epub', 'fb2', 'djot'].includes(baseFormat(fmt))
         && first?.t === 'Header' && first.c[1][0] === '';
 }
 
 function unwrap(blocks, fmt) {
-    let outer = CONTAINERS.has(fmt);
+    let outer = CONTAINERS.has(baseFormat(fmt));
     let changed = true;
     while (changed) {
         changed = false;
