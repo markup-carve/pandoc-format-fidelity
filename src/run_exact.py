@@ -9,8 +9,8 @@ two, because "not identical" and "lost something" are different claims:
                common.canonical() -- the format kept the content and restyled it
     lossy      something the input carried is not in the output
 
-Collapsing `canonical` into `lossy` overstates loss by up to 10 of 66 probes
-(pandoc's markdown is the worst case); collapsing it into `exact` would hide
+Collapsing `canonical` into `lossy` overstates loss, by a sixth of the probes for
+pandoc's markdown; collapsing it into `exact` would hide
 real precision loss like a rounded column width. Hence three columns.
 """
 import json

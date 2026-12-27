@@ -127,35 +127,49 @@ class TestProbes(unittest.TestCase):
 
 @unittest.skipUnless(shutil.which("node"), "Node is required for the Carve runner")
 class TestCarveLane(unittest.TestCase):
-    def measure(self, collapse):
+    def measure(self, collapse, probes=None):
         """The bridge lane over a bridge that keeps, or collapses, loose items."""
+        probes = probes or {"list_loose": {k: PROBES["list_loose"][k] for k in ("rich", "degraded")}}
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
             (root / "results").mkdir()
             (root / "results" / "probes.json").write_text(json.dumps({
-                "probes": {"list_loose": {k: PROBES["list_loose"][k] for k in ("rich", "degraded")}},
-                "meta": {}, "metaBlocks": []}))
+                "probes": probes, "meta": {}, "metaBlocks": []}))
             package = root / "node_modules" / "@markup-carve" / "carve"
             package.mkdir(parents=True)
             (package / "package.json").write_text('{"name": "@markup-carve/carve", "version": "0.0.0"}')
             (root / "bridge.mjs").write_text("""
 const read = (text) => ({doc: JSON.parse(%s)});
 export const PANDOC_API_VERSION = [1, 23, 1];
-export const pandocToCarve = (doc) => ({carve: JSON.stringify(doc), warnings: []});
+export const pandocToCarve = (doc) => ({carve: doc.blocks[0].t && JSON.stringify(doc), warnings: []});
 export const carveToPandoc = read;
 export const pandocToCarveAst = (doc) => ({ast: JSON.stringify(doc), warnings: []});
 export const carveAstToPandoc = read;
 """ % ("text.replaceAll('Para', 'Plain')" if collapse else "text"))
             subprocess.run(["node", str(ROOT / "src" / "run_carve.mjs")], cwd=root, check=True,
                            capture_output=True, env={**os.environ, "CARVE_BRIDGE": "bridge.mjs"})
-            got = json.loads((root / "results" / "carve.json").read_text())
-            return got["source"]["list_loose"], got["rt"]["source"]["list_loose"]
+            return json.loads((root / "results" / "carve.json").read_text())
+
+    def loose(self, collapse):
+        got = self.measure(collapse)
+        return got["source"]["list_loose"], got["rt"]["source"]["list_loose"]
 
     def test_a_kept_loose_list_is_exact_and_survives(self):
-        self.assertEqual(self.measure(False), ("exact", "diff"))
+        self.assertEqual(self.loose(False), ("exact", "diff"))
 
     def test_a_collapsed_loose_list_is_neither(self):
-        self.assertEqual(self.measure(True), ("diff", "same"))
+        self.assertEqual(self.loose(True), ("diff", "same"))
+
+    def test_a_failed_conversion_is_err_in_every_grid(self):
+        text = PROBES["emph"]["degraded"]
+        got = self.measure(False, {"broken": {"rich": None, "degraded": text},
+                                   "half": {"rich": text, "degraded": None},
+                                   "fine": {"rich": PROBES["emph"]["rich"], "degraded": text}})
+        for probe in ("broken", "half"):
+            self.assertEqual(got["source"][probe], "err")
+            self.assertEqual(got["rt"]["source"][probe], "err")
+            self.assertIn("null", got["errors"]["source"][probe])
+        self.assertEqual((got["source"]["fine"], got["rt"]["source"]["fine"]), ("exact", "diff"))
 
 
 if __name__ == "__main__":

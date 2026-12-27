@@ -11,6 +11,69 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class ReportProseTests(unittest.TestCase):
+    def report(self, *without, **edits):
+        """The page built from the committed results, less some files and with
+        others edited."""
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            shutil.copytree(ROOT / 'resources', root / 'resources')
+            shutil.copytree(ROOT / 'results', root / 'results')
+            for name in without:
+                (root / f'results/{name}.json').unlink()
+            for name, edit in edits.items():
+                path = root / f'results/{name}.json'
+                data = json.loads(path.read_text())
+                edit(data)
+                path.write_text(json.dumps(data))
+            for script in ('gen_report', 'gen_overview'):
+                result = subprocess.run([sys.executable, str(ROOT / f'src/{script}.py')], cwd=root,
+                                        capture_output=True, text=True, check=False)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            return (root / 'docs/index.html').read_text()
+
+    def test_a_pandoc_only_run_gets_a_report_without_carve_claims(self):
+        page = self.report('carve', 'carve-rt', 'delta')
+        self.assertIn('Six things the matrix says', page)
+        self.assertIn('was not part of this run', page)
+        self.assertEqual(page.count('Not run.'), 1)
+        for text in ('class="hi"', 'carve&#8209;ast', 'highlighted rows', 'Carve source returns',
+                     'Carve at the bridge boundary', '<!--', '{{', 'None'):
+            self.assertNotIn(text, page)
+        self.assertIn('Seven things the matrix says', self.report())
+
+    def test_counts_in_the_prose_come_from_the_grids(self):
+        def edit(data):
+            data['odt'] = dict.fromkeys(data['odt'], 'same')
+            data['odt']['table'] = 'diff'
+            data['muse']['rawblock_tex'] = 'same'
+        page = self.report(matrix=edit)
+        prose = re.sub(r'\s+', ' ', page)
+        self.assertIn('ODT 1, asciidoc', prose)
+        raw = re.search(r'raw, are (.*?)\. Markdown', prose).group(1)
+        self.assertIn('<code>djot</code>', raw)
+        self.assertNotIn('<code>muse</code>', raw)
+
+    def test_carve_losses_follow_the_measured_verdicts(self):
+        def losses(page):
+            return page.split('<h3>What does not come back exactly</h3>')[1].split('</ul>')[0]
+        now = losses(self.report())
+        carve = json.loads((ROOT / 'results/carve.json').read_text())
+        for probe in ('table_multibody', 'ol_example'):
+            self.assertEqual(carve['source'][probe], 'exact')
+            self.assertNotIn(f'<code>{probe}</code>', now)
+        self.assertIn('<code>cite</code>', now)
+        changed = losses(self.report(carve=lambda d: d['source'].update(ol_example='same', cite='exact')))
+        self.assertIn('<code>ol_example</code>', changed)
+        self.assertNotIn('<code>cite</code>', changed)
+
+    def test_a_failed_bridge_conversion_is_shown_as_err(self):
+        def fail(data):
+            for grid in (data['source'], data['rt']['source']):
+                grid['emph'] = 'err'
+        row = re.search(r'<td class="l fmt">emph</td>(.*?)</tr>', self.report(carve=fail)).group(1)
+        self.assertEqual(row.count('>err<'), 1)
+
     def test_changed_measurements_update_headlines_and_comparisons(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

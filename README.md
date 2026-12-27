@@ -247,6 +247,10 @@ npm install --prefix /tmp/carve @markup-carve/pandoc-carve@0.2.1 @markup-carve/c
 make carve CARVE_BRIDGE=/tmp/carve/node_modules/@markup-carve/pandoc-carve/dist/index.js
 ```
 
+A probe the bridge cannot convert is `err` in every grid built from this lane; the
+message is in the file's `errors` map. Without `results/carve.json` the report
+leaves out the Carve columns, comparison and conclusions.
+
 The round-trip lane asks the other question, the one a Carve author actually has:
 **I wrote this in Carve and exported it - what comes back?** A pandoc probe cannot
 ask it, because the pandoc AST has no node for an admonition, a task list, a
@@ -290,10 +294,10 @@ rendered. Raw HTML is compared with the renderer's `rawHtml` option enabled.
 
 - A `diff` in the writer lane means the format distinguishes the two documents, not
   that it distinguishes them *well*. Escaping to raw HTML counts.
-- Some cells are genuine pandoc round-trip errors rather than losses. Three are
-  isolated: `muse` writes a header id its own reader rejects, and `typst` emits a
-  heading its own reader rejects. `opml` is the bulk of them - its reader rejects 64
-  of the 66 probes, because it serializes a heading outline and not a document.
+- An `err` cell in the round-trip lanes is a genuine pandoc error rather than a
+  loss: `muse` writes a header id its own reader rejects. `opml` converts without
+  errors and still loses nearly every probe, because it serializes a heading
+  outline and not a document.
 - `pdf` reads 0 everywhere because the writer needs an external TeX engine that is not
   installed here, so every pdf conversion errors. That row measures this machine, not
   the format.

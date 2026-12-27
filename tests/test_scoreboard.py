@@ -59,6 +59,8 @@ class TestScoreboard(unittest.TestCase):
         carve = scoreboard.carve_rows(self.d)
         self.assertEqual(carve["carve"]["roundtrip"], 0)
         self.assertEqual(carve["carve"]["writer_err"], len(PROBES))
+        self.assertEqual(carve["carve"]["exact_err"], len(PROBES))
+        self.assertEqual(carve["carve"]["lossy"], 0)
         self.assertIsNone(carve["carve"]["meta"])
 
     def test_carve_rows_are_empty_without_the_opt_in_lane(self):

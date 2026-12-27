@@ -66,19 +66,17 @@ const rendererPackage = createRequire(pathToFileURL(resolve(bridge)))
 const renderer = JSON.parse(readFileSync(rendererPackage, 'utf8'));
 res.renderer = `@markup-carve/carve ${renderer.version}`;
 res.rendererRevision = checkoutRevision(dirname(rendererPackage));
+res.rt = { source: {}, ast: {} };
+res.errors = {};
 for (const [name, p] of Object.entries(probes)) {
     for (const [lane, fn] of [['source', viaSource], ['ast', viaAst]]) {
         let rich, deg;
         try {
             rich = fn(p.rich);
-        } catch (e) {
-            res[lane][name] = 'err:' + clean(e.message).slice(0, 90);
-            continue;
-        }
-        try {
             deg = fn(p.degraded);
         } catch (e) {
-            res[lane][name] = 'err:' + clean(e.message).slice(0, 90);
+            res[lane][name] = res.rt[lane][name] = 'err';
+            (res.errors[lane] ??= {})[name] = clean(e.message).slice(0, 800);
             continue;
         }
         const expressed = rich.text !== deg.text;
@@ -86,8 +84,6 @@ for (const [name, p] of Object.entries(probes)) {
         const same = name === 'list_loose' ? raw : key;
         const exact = same(rich.blocks) === same(p.rich);
         res[lane][name] = exact ? 'exact' : (expressed ? 'diff' : 'same');
-        res.rt = res.rt || {};
-        res.rt[lane] = res.rt[lane] || {};
         res.rt[lane][name] = raw(rich.blocks) !== raw(deg.blocks) ? 'diff' : 'same';
         if (lane === 'source') {
             res.warnings[name] = rich.warnings;
@@ -126,7 +122,7 @@ for (const lane of ['source', 'ast']) {
     console.log(lane,
         'expressed(diff+exact)=', count(lane, 'diff') + count(lane, 'exact'),
         'exact=', count(lane, 'exact'),
-        'err=', Object.values(res[lane]).filter((x) => String(x).startsWith('err')).length);
+        'err=', Object.values(res[lane]).filter((x) => x === 'err').length);
 }
 console.log('meta source:', JSON.stringify(res.meta.source));
 console.log('meta ast   :', JSON.stringify(res.meta.ast));

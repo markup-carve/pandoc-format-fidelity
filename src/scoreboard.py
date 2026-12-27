@@ -69,14 +69,13 @@ CARVE = {"carve": "source", "carve-ast": "ast"}
 def carve_lanes(cv):
     """The bridge lanes in the shape of the pandoc lanes. A bridge verdict is
     `exact` or a pandoc writer verdict, so `exact` counts as expressed and
-    anything short of it as lossy."""
+    anything short of it as lossy. A failed conversion is `err` in all three."""
     out = {}
     for fmt, lane in CARVE.items():
         out[fmt] = {
             "matrix": {n: ("diff" if v in ("diff", "exact") else v) for n, v in cv[lane].items()},
-            # run_carve.mjs records a round trip only after a conversion succeeds.
             "roundtrip": dict(cv.get("rt", {}).get(lane, {})),
-            "exact": {n: ("exact" if v == "exact" else "lossy") for n, v in cv[lane].items()},
+            "exact": {n: (v if v in ("exact", "err") else "lossy") for n, v in cv[lane].items()},
             "meta": dict(cv.get("meta", {}).get(lane, {})),
         }
     return out
